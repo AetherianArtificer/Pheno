@@ -1,0 +1,54 @@
+package com.aetherianartificer.pheno.power.types;
+
+import com.aetherianartificer.pheno.data.DataPackLang;
+import com.aetherianartificer.pheno.condition.Condition;
+import com.aetherianartificer.pheno.condition.Conditions;
+import com.aetherianartificer.pheno.power.PowerComponent;
+import com.aetherianartificer.pheno.power.PowerType;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Emits ambient particles around the entity (a smoldering, glowing or sparkling
+ * race), optionally only while a {@link Condition} holds. Server-applied via
+ * {@code sendParticles}, so it shows on every viewer. Simple particles only.
+ *
+ * <p>JSON: {@code { "type":"pheno:particle", "particle":"minecraft:flame",
+ * "count":2, "spread":0.4, "speed":0.0, "y_offset":0.6 }}</p>
+ *
+ * <p>{@code spread} is the emission radius as a fraction of the entity's bounding box
+ * (width for x/z, height for y); {@code speed} is the per-particle velocity;
+ * {@code y_offset} is the emission height as a fraction of the entity's height. The
+ * defaults reproduce the original fixed intensity.</p>
+ */
+public final class ParticlePowerType implements PowerType {
+
+    public static final String KEY = "pheno:particle";
+
+    /** {@code conditionJson} keeps the raw gate for the client catalog (editor preview); {@code ""} = always. */
+    public record Instance(ResourceLocation particle, int count, float spread, float speed, float yOffset,
+                           @Nullable Condition condition, String conditionJson) implements PowerComponent {
+        @Override public String typeKey() { return KEY; }
+    }
+
+    @Override
+    public String key() {
+        return KEY;
+    }
+
+    @Override
+    public PowerComponent parse(JsonObject json) {
+        ResourceLocation particle = DataPackLang.parseId(GsonHelper.getAsString(json, "particle", ""));
+        if (particle == null) return null;
+        int count = Math.max(1, GsonHelper.getAsInt(json, "count", 1));
+        float spread = Math.max(0f, GsonHelper.getAsFloat(json, "spread", 0.4f));
+        float speed = Math.max(0f, GsonHelper.getAsFloat(json, "speed", 0f));
+        float yOffset = GsonHelper.getAsFloat(json, "y_offset", 0.6f);
+        Condition condition = json.has("condition") ? Conditions.parse(json.get("condition")) : null;
+        String conditionJson = json.has("condition") && json.get("condition").isJsonObject()
+                ? json.get("condition").toString() : "";
+        return new Instance(particle, count, spread, speed, yOffset, condition, conditionJson);
+    }
+}

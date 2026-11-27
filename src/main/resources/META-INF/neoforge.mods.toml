@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0"
+
+[[mixins]]
+config = "pheno.mixins.json"
+
+[[mods]]
+modId = "pheno"
+version = "${version}"
+displayName = "Pheno"
+authors = "AetherianArtificer"
+description = '''A data-driven behaviour framework: powers, conditions, actions, and values that data packs and other mods compose.'''
+logoFile = "pheno-title-hd.png"
+
+[modproperties.pheno]
+catalogueImageIcon = "pheno-icon.png"
+
+[[dependencies.pheno]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.250,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.pheno]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.pheno]]
+modId = "mca"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

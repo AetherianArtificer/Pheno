@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "pheno"
+version = "${version}"
+displayName = "Pheno"
+authors = "AetherianArtificer"
+description = '''A data-driven behaviour framework: powers, conditions, actions, and values that data packs and other mods compose.'''
+logoFile = "pheno-title-hd.png"
+
+[modproperties.pheno]
+catalogueImageIcon = "pheno-icon.png"
+
+[[dependencies.pheno]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.pheno]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.pheno]]
+modId = "mca"
+mandatory = false
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

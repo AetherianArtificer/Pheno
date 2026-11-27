@@ -1,0 +1,129 @@
+package com.aetherianartificer.pheno.mixin;
+
+import com.aetherianartificer.pheno.ability.Ability;
+import com.aetherianartificer.pheno.ability.MovementAbilities;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Spider-style wall climbing for a {@code climbing} entity, driven through vanilla's own per-tick
+ * {@link LivingEntity#onClimbable()} (the once-per-10-ticks velocity nudge it replaced could not beat
+ * gravity). Control scheme, for a player:
+ * <ul>
+ *   <li>hold crouch and push into a wall you face to grab it (crouch = change surface);</li>
+ *   <li>once grabbed, push to climb up and stick in place rather than slide off (slide suppressed below);</li>
+ *   <li>hold crouch again to wrap onto an adjoining surface (the movement controller owns this);</li>
+ *   <li>jump to let go and fall.</li>
+ * </ul>
+ *
+ * <p>Resolved per side by {@link MovementAbilities} so the owning client predicts what the server does.
+ * The cling and sneak/jump controls are player-only: an AI villager keeps the basic push-to-climb so it
+ * never freezes latched to a wall mid-path. We only ever turn a {@code false} into {@code true}
+ * (ladders/vines already return true), so nothing existing is overridden. 1.20.1 Forge SRG: {@code
+ * m_6147_} onClimbable, {@code m_5791_} isSuppressingSlidingDownLadder, {@code f_20899_} jumping.</p>
+ */
+@Mixin(LivingEntity.class)
+public abstract class LivingEntityClimbMixin {
+
+    //? if neoforge {
+    @Shadow protected boolean jumping;
+    //?} else {
+    /*@Shadow(remap = false) protected boolean f_20899_;
+    *///?}
+
+    /** Armed once the player pushes into a wall; keeps them stuck until they jump or leave the wall. */
+    private boolean pheno$clinging;
+
+    /** Whether this entity is holding jump, the release control. */
+    private boolean pheno$holdingJump() {
+        //? if neoforge {
+        return this.jumping;
+        //?} else {
+        /*return this.f_20899_;
+        *///?}
+    }
+
+    //? if neoforge {
+    @Inject(method = "onClimbable", at = @At("RETURN"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "m_6147_", at = @At("RETURN"), cancellable = true, remap = false)
+    *///?}
+    private void pheno$abilityClimb(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) return;
+        LivingEntity self = (LivingEntity) (Object) this;
+        // The wall-frame movement controller owns the local player's climbing; while it drives (and a short
+        // dismount grace after) don't add vanilla wall-climb, so it can't fight the controller at the wall
+        // base. Real ladders already returned above, so this only suppresses our own push-to-climb.
+        if (self.level().isClientSide
+                && com.aetherianartificer.pheno.client.climb.ClimbMove.isSuppressing(self)) return;
+        boolean grounded = self.onGround();
+        // Back on the ground: disarm the cling so it can't carry over to the next jump.
+        if (grounded && pheno$clinging) pheno$clinging = false;
+        // Cheap pre-filter: only a wall-pressed or airborne entity can be climbing; skip the common
+        // grounded-and-clear case before the ability lookup so this stays off the general movement path.
+        if (!self.horizontalCollision && grounded) return;
+        if (!MovementAbilities.isActive(self, Ability.CLIMBING)) return;
+
+        // Intent to climb = pushing into a wall the entity FACES, not just brushing walls while squeezing
+        // through a narrow hole/doorway (where the collisions are on the sides, not ahead).
+        boolean pushingIntoWall = self.horizontalCollision && pheno$facingWall(self);
+
+        // Villagers keep the basic push-to-climb (no cling) so they never freeze latched to a wall mid-path.
+        if (!(self instanceof Player)) {
+            if (pushingIntoWall) cir.setReturnValue(true);
+            return;
+        }
+        // Jump = deliberate release: let go of the wall and fall. (Crouch is the surface-wrap modifier, owned
+        // by the movement controller, so it no longer releases here.)
+        if (pheno$holdingJump()) {
+            pheno$clinging = false;
+            return;
+        }
+        boolean beside = pheno$wallBeside(self);
+        if (!beside) pheno$clinging = false;
+        if (pushingIntoWall && (pheno$clinging || self.isShiftKeyDown())) {
+            // Push into a wall you face WHILE CROUCHING to grab it (crouch = change surface). Once armed, stay
+            // clung and keep climbing by pushing, without holding crouch, until you jump off or leave.
+            pheno$clinging = true;
+            cir.setReturnValue(true);
+        } else if (!grounded && beside && pheno$clinging) {
+            // Armed earlier by a crouch-grab and still beside the wall: stick in place instead of sliding off.
+            // Brushing past or jumping near a wall without ever grabbing never arms this, so it won't grab.
+            cir.setReturnValue(true);
+        }
+    }
+
+    //? if neoforge {
+    @Inject(method = "isSuppressingSlidingDownLadder", at = @At("RETURN"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "m_5791_", at = @At("RETURN"), cancellable = true, remap = false)
+    *///?}
+    private void pheno$stickToWall(CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!MovementAbilities.isActive(self, Ability.CLIMBING)) return;
+        // Always stick (suppress the slow slide). Crouch is the surface-wrap modifier now, not a descend
+        // control; the player climbs down by looking/moving down (first person) or lets go with jump. Vanilla
+        // only consults this for players inside handleOnClimbable, so a villager climber is unaffected.
+        cir.setReturnValue(true);
+    }
+
+    /** True when a solid block sits against the entity horizontally, so it has a wall to cling to. */
+    private static boolean pheno$wallBeside(LivingEntity self) {
+        AABB box = self.getBoundingBox().inflate(0.08, 0.0, 0.08);
+        return !self.level().noCollision(self, box);
+    }
+
+    /** True when a solid block sits in the direction the entity faces (pushing into a wall, not past one). */
+    private static boolean pheno$facingWall(LivingEntity self) {
+        Direction d = self.getDirection();
+        AABB box = self.getBoundingBox();
+        return !self.level().noCollision(self, box.move(d.getStepX() * 0.1, 0.0, d.getStepZ() * 0.1));
+    }
+}
