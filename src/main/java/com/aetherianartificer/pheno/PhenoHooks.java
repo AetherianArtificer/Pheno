@@ -40,6 +40,23 @@ public final class PhenoHooks {
         CONFIG.add(resolver);
     }
 
+    private static final java.util.List<java.util.function.UnaryOperator<String>> LANG_KEYS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Registers a rename for pack lang keys: the current name of an old key, or null when it has none. */
+    public static void registerLangKeyRename(java.util.function.UnaryOperator<String> rename) {
+        LANG_KEYS.add(rename);
+    }
+
+    /** The current name of an old pack lang key, or null when no host renamed it. */
+    public static String renamedLangKey(String key) {
+        for (java.util.function.UnaryOperator<String> rename : LANG_KEYS) {
+            String renamed = rename.apply(key);
+            if (renamed != null) return renamed;
+        }
+        return null;
+    }
+
     public static Object configValue(String scope, String file, java.util.List<String> path) {
         for (ConfigResolver resolver : CONFIG) {
             Object value = resolver.value(scope, file, path);

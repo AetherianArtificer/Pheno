@@ -58,6 +58,10 @@ public class Pheno {
         ATTACHMENTS.register(modBus);
         com.aetherianartificer.pheno.particle.DataParticleTypes.TYPES.register(modBus);
         modBus.addListener(this::onCommonSetup);
+        modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> {
+            var pack = com.aetherianartificer.pheno.data.KubeJsPackSource.create(e.getPackType());
+            if (pack != null) e.addRepositorySource(c -> c.accept(pack));
+        });
         modBus.addListener(this::registerPayloads);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             com.aetherianartificer.pheno.client.PhenoClient.init(modBus);
@@ -252,6 +256,10 @@ public class Pheno {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         com.aetherianartificer.pheno.particle.DataParticleTypes.TYPES.register(modBus);
         modBus.addListener(this::onCommonSetup);
+        modBus.addListener((net.minecraftforge.event.AddPackFindersEvent e) -> {
+            var pack = com.aetherianartificer.pheno.data.KubeJsPackSource.create(e.getPackType());
+            if (pack != null) e.addRepositorySource(c -> c.accept(pack));
+        });
         PhenoNetwork.register();
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             com.aetherianartificer.pheno.client.PhenoClient.init(modBus);

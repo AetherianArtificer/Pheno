@@ -117,6 +117,10 @@ public final class DataPackLang {
         if (key == null || key.isEmpty()) return null;
         String normalized = normalizeLocale(locale);
         String resolved = lookup(key, normalized);
+        if (resolved == null) {
+            String renamed = com.aetherianartificer.pheno.PhenoHooks.renamedLangKey(key);
+            if (renamed != null) resolved = lookup(renamed, normalized);
+        }
         return resolved;
     }
 
@@ -154,6 +158,13 @@ public final class DataPackLang {
             if (obj.has("translate")) {
                 String key = obj.get("translate").getAsString();
                 String resolved = langIndex.get(key);
+                if (resolved == null) {
+                    String renamed = com.aetherianartificer.pheno.PhenoHooks.renamedLangKey(key);
+                    if (renamed != null && langIndex.containsKey(renamed)) {
+                        key = renamed;
+                        resolved = langIndex.get(renamed);
+                    }
+                }
                 if (obj.has("with") && obj.get("with").isJsonArray()) {
                     // Arguments are components in their own right (e.g. a qualifier and a name).
                     com.google.gson.JsonArray with = obj.getAsJsonArray("with");

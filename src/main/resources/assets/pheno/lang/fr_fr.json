@@ -60,5 +60,7 @@
   "pheno.season.autumn": "Automne",
   "pheno.season.spring": "Printemps",
   "pheno.season.summer": "Été",
-  "pheno.season.winter": "Hiver"
+  "pheno.season.winter": "Hiver",
+  "pheno.pack.kubejs_compat.name": "Ressources KubeJS",
+  "pheno.pack.kubejs_compat.description": "Ressources KubeJS chargées par Pheno"
 }
