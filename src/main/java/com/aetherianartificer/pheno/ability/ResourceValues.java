@@ -44,6 +44,25 @@ public final class ResourceValues {
     public static int get(LivingEntity entity, ResourceLocation resourceId) {
         ResourcePowerType.Instance instance = instanceOf(entity, resourceId);
         if (instance == null) return 0;
+        return current(entity, resourceId, instance);
+    }
+
+    public static void change(LivingEntity entity, ResourceLocation resourceId, int delta) {
+        ResourcePowerType.Instance instance = instanceOf(entity, resourceId);
+        if (instance == null) return;
+        int prev = current(entity, resourceId, instance);
+        apply(entity, resourceId, instance, prev, prev + delta);
+    }
+
+    public static void set(LivingEntity entity, ResourceLocation resourceId, int value) {
+        ResourcePowerType.Instance instance = instanceOf(entity, resourceId);
+        if (instance == null) return;
+        apply(entity, resourceId, instance, current(entity, resourceId, instance), value);
+    }
+
+    /** The meter's value, its start when never stored, pulled back into range if its bounds moved. */
+    private static int current(LivingEntity entity, ResourceLocation resourceId,
+                               ResourcePowerType.Instance instance) {
         Integer stored = readStored(entity, resourceId);
         if (stored == null) return instance.start();
         int clamped = Math.max(instance.min(), Math.min(instance.max(), stored));
@@ -51,26 +70,27 @@ public final class ResourceValues {
         return clamped;
     }
 
-    public static void change(LivingEntity entity, ResourceLocation resourceId, int delta) {
-        ResourcePowerType.Instance instance = instanceOf(entity, resourceId);
-        if (instance == null) return;
-        set(entity, resourceId, get(entity, resourceId) + delta);
-    }
-
-    public static void set(LivingEntity entity, ResourceLocation resourceId, int value) {
-        ResourcePowerType.Instance instance = instanceOf(entity, resourceId);
-        if (instance == null) return;
-        int prev = get(entity, resourceId);
+    /**
+     * Moves the meter from {@code prev} toward {@code value} and returns what it holds afterwards.
+     * A meter already stored at the value it would be set to is left alone: rewriting it would
+     * change nothing but still drop every cache that depends on the entity's resources.
+     */
+    private static int apply(LivingEntity entity, ResourceLocation resourceId,
+                             ResourcePowerType.Instance instance, int prev, int value) {
         int next = Math.max(instance.min(), Math.min(instance.max(), value));
+        if (next == prev && readStored(entity, resourceId) != null) return prev;
         writeStored(entity, resourceId, next);
         if (next != prev) Powers.invalidate(entity);
-        if (next > prev && !instance.onReach().isEmpty()) {
-            fireReach(entity, resourceId, instance, prev, next);
+        if (next > prev && !instance.onReach().isEmpty()
+                && fireReach(entity, resourceId, instance, prev, next)) {
+            return Math.max(instance.min(), Math.min(instance.max(), instance.start()));
         }
+        return next;
     }
 
-    private static void fireReach(LivingEntity entity, ResourceLocation resourceId,
-                                  ResourcePowerType.Instance instance, int prev, int next) {
+    /** Runs the hooks this rise crossed; true when one of them reset the meter to its start. */
+    private static boolean fireReach(LivingEntity entity, ResourceLocation resourceId,
+                                     ResourcePowerType.Instance instance, int prev, int next) {
         boolean reset = false;
         for (ReachHook hook : instance.onReach()) {
             if (!hook.crossed(prev, next)) continue;
@@ -81,19 +101,43 @@ public final class ResourceValues {
             int start = Math.max(instance.min(), Math.min(instance.max(), instance.start()));
             writeStored(entity, resourceId, start);
         }
+        return reset;
     }
 
     public static void tick(LivingEntity entity) {
-        for (Power power : Powers.active(entity)) {
+        List<Power> active = Powers.active(entity);
+        // A change invalidates the entity's powers, so later meters are looked up afresh.
+        boolean changed = false;
+        for (int i = 0; i < active.size(); i++) {
+            Power power = active.get(i);
             if (!(power.component() instanceof ResourcePowerType.Instance instance)) continue;
             if (instance.regen() == 0 || entity.tickCount % instance.regenInterval() != 0) continue;
-            int before = get(entity, power.id());
-            change(entity, power.id(), instance.regen());
-            if (get(entity, power.id()) != before) {
+            ResourcePowerType.Instance meter = changed
+                    ? instanceOf(entity, power.id()) : firstMeter(active, i, power.id(), instance);
+            if (meter == null) continue;
+            int before = current(entity, power.id(), meter);
+            int after = apply(entity, power.id(), meter, before, before + instance.regen());
+            if (after != before) {
+                changed = true;
                 REGEN_SEQUENCES.computeIfAbsent(entity.getUUID(), ignored -> new ConcurrentHashMap<>())
                         .merge(power.id(), 1, Integer::sum);
             }
         }
+    }
+
+    /**
+     * The meter {@code id} resolves to, as {@link #instanceOf} finds it: the first resource power
+     * with that id. Only the powers before {@code index} can come first, so only they are looked at.
+     */
+    private static ResourcePowerType.Instance firstMeter(List<Power> active, int index, ResourceLocation id,
+                                                         ResourcePowerType.Instance own) {
+        for (int j = 0; j < index; j++) {
+            Power earlier = active.get(j);
+            if (earlier.component() instanceof ResourcePowerType.Instance meter && earlier.id().equals(id)) {
+                return meter;
+            }
+        }
+        return own;
     }
 
     public static void syncTo(ServerPlayer player) {
