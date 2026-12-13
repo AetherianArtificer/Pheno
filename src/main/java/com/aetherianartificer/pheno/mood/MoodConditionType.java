@@ -1,11 +1,9 @@
-package com.aetherianartificer.pheno.compat.mca;
+package com.aetherianartificer.pheno.mood;
 
 import com.aetherianartificer.pheno.condition.Condition;
 import com.aetherianartificer.pheno.condition.ConditionContext;
 import com.aetherianartificer.pheno.condition.ConditionType;
 import com.google.gson.JsonObject;
-import net.conczin.mca.entity.VillagerEntityMCA;
-import net.conczin.mca.entity.ai.MoodGroup;
 import net.minecraft.util.GsonHelper;
 
 import java.util.HashSet;
@@ -13,12 +11,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * {@code pheno:mood} — the villager's MCA mood, by raw value ({@code min}/{@code max}
- * over -15..15 in normal play) or by band name ({@code is}: one name or a list of
- * {@code depressed}/{@code sad}/{@code unhappy}/{@code passive}/{@code fine}/
- * {@code happy}/{@code overjoyed}). The mood value is entity-tracked, so this
- * evaluates identically on server and client (attachment poses). Non-villagers
- * never match.
+ * {@code pheno:mood}: the bearer's mood, by value ({@code min}/{@code max}, about -15..15) or by band
+ * name ({@code is}: one name or a list, such as {@code sad}, {@code fine} or {@code happy}). An entity
+ * no host tracks a mood for never matches.
  */
 public final class MoodConditionType implements ConditionType {
 
@@ -34,9 +29,7 @@ public final class MoodConditionType implements ConditionType {
         Set<String> names = new HashSet<>();
         if (json.has("is")) {
             if (json.get("is").isJsonArray()) {
-                for (var element : json.getAsJsonArray("is")) {
-                    names.add(element.getAsString().toLowerCase(Locale.ROOT));
-                }
+                for (var element : json.getAsJsonArray("is")) names.add(element.getAsString().toLowerCase(Locale.ROOT));
             } else {
                 names.add(GsonHelper.getAsString(json, "is", "").toLowerCase(Locale.ROOT));
             }
@@ -45,10 +38,9 @@ public final class MoodConditionType implements ConditionType {
     }
 
     private static boolean test(ConditionContext ctx, double min, double max, Set<String> names) {
-        if (!(ctx.entity() instanceof VillagerEntityMCA villager)) return false;
-        int value = villager.getVillagerBrain().getMoodValue();
-        if (value < min || value > max) return false;
-        return names.isEmpty()
-                || names.contains(MoodGroup.INSTANCE.getMood(value).getName().toLowerCase(Locale.ROOT));
+        Moods.Mood mood = Moods.of(ctx.entity());
+        if (mood == null) return false;
+        if (mood.value() < min || mood.value() > max) return false;
+        return names.isEmpty() || names.contains(mood.band().toLowerCase(Locale.ROOT));
     }
 }

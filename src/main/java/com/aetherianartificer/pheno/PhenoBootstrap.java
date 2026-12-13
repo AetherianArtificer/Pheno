@@ -125,6 +125,9 @@ final class PhenoBootstrap {
                 new com.aetherianartificer.pheno.condition.types.NearMarkerConditionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
                 new com.aetherianartificer.pheno.condition.types.ExistsConditionType());
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(new com.aetherianartificer.pheno.sex.SexConditionType());
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(new com.aetherianartificer.pheno.sex.GenderConditionType());
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(new com.aetherianartificer.pheno.mood.MoodConditionType());
         com.aetherianartificer.pheno.action.ActionTypes.register(
                 new com.aetherianartificer.pheno.action.types.MarkStructureActionType());
         com.aetherianartificer.pheno.action.ActionTypes.register(

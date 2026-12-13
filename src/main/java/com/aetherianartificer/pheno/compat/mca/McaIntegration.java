@@ -18,10 +18,10 @@ public final class McaIntegration {
     private McaIntegration() {}
 
     public static void register() {
-        ConditionTypes.register(new GenderConditionType());
         ConditionTypes.register(new HasChildConditionType());
         ConditionTypes.register(new HeartsConditionType());
-        ConditionTypes.register(new MoodConditionType());
+        com.aetherianartificer.pheno.sex.Sexes.registerReader(McaSexes::sex);
+        com.aetherianartificer.pheno.mood.Moods.registerReader(McaSexes::mood);
         ConditionTypes.register(new ResidentConditionType());
         ConditionTypes.register(new CanBuildConditionType());
         ConditionTypes.register(new WearingSkinConditionType());

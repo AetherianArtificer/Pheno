@@ -37,7 +37,7 @@ public enum PhenoVersion {
         if (root == null) return V1;
         if (root.has("schema")) {
             String schema = root.get("schema").getAsString();
-            if ("townstead:gene/v2".equals(schema)) return V2;
+            if ("townstead:gene/v2".equals(schema) || "ancestral_roots:gene/v2".equals(schema)) return V2;
             throw new IllegalArgumentException("Unknown gene schema '" + schema + "'");
         }
         if (!root.has("pheno_version")) return V1;
