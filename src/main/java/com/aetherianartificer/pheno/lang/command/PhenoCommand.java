@@ -339,7 +339,7 @@ public final class PhenoCommand {
             Files.writeString(dir.resolve("reference.md"), SchemaGen.markdown(), StandardCharsets.UTF_8);
             Files.writeString(dir.resolve("gene.schema.json"),
                     PRETTY.toJson(SchemaGen.jsonSchema()), StandardCharsets.UTF_8);
-            source.sendSuccess(() -> Component.translatable("command.pheno.dump.success", dir)
+            source.sendSuccess(() -> Component.translatable("command.pheno.dump.success", dir.toString())
                     .withStyle(ChatFormatting.GREEN), false);
             return 1;
         } catch (Exception ex) {

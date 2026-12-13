@@ -714,25 +714,24 @@ final class PhenoBootstrap {
     }
 
     static void registerEngineTypes() {
-        // Life stage, climate, body heat, energy and pets: Townstead's own copies answer while it is installed.
-        com.aetherianartificer.pheno.condition.ConditionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.condition.types.LifeStageConditionType()));
-        com.aetherianartificer.pheno.condition.ConditionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.condition.types.ClimateConditionType()));
-        com.aetherianartificer.pheno.value.ValueTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.value.types.ClimateValueType()));
-        com.aetherianartificer.pheno.action.ActionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(
+                new com.aetherianartificer.pheno.condition.types.LifeStageConditionType());
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(
+                new com.aetherianartificer.pheno.condition.types.ClimateConditionType());
+        com.aetherianartificer.pheno.value.ValueTypes.register(
+                new com.aetherianartificer.pheno.value.types.ClimateValueType());
+        com.aetherianartificer.pheno.action.ActionTypes.register(
                 new com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType(
-                        com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType.WARM, true)));
-        com.aetherianartificer.pheno.action.ActionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
+                        com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType.WARM, true));
+        com.aetherianartificer.pheno.action.ActionTypes.register(
                 new com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType(
-                        com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType.COOL, false)));
-        com.aetherianartificer.pheno.action.ActionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.action.types.EnergizeActionType()));
-        com.aetherianartificer.pheno.action.ActionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.action.types.AdoptPetActionType()));
-        com.aetherianartificer.pheno.action.ActionTypes.register(com.aetherianartificer.pheno.compat.townstead.TownsteadTypes.wrap(
-                new com.aetherianartificer.pheno.action.types.PetRestActionType()));
+                        com.aetherianartificer.pheno.action.types.AdjustBodyTemperatureActionType.COOL, false));
+        com.aetherianartificer.pheno.action.ActionTypes.register(
+                new com.aetherianartificer.pheno.action.types.EnergizeActionType());
+        com.aetherianartificer.pheno.action.ActionTypes.register(
+                new com.aetherianartificer.pheno.action.types.AdoptPetActionType());
+        com.aetherianartificer.pheno.action.ActionTypes.register(
+                new com.aetherianartificer.pheno.action.types.PetRestActionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
                 new com.aetherianartificer.pheno.condition.types.SeasonConditionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
@@ -751,8 +750,6 @@ final class PhenoBootstrap {
                 new com.aetherianartificer.pheno.action.types.TakeItemsActionType());
         com.aetherianartificer.pheno.action.block.BlockActionTypes.register(
                 new com.aetherianartificer.pheno.action.block.types.DestroyBlockActionType());
-        com.aetherianartificer.pheno.action.block.BlockActionTypes.register(
-                new com.aetherianartificer.pheno.action.block.types.LowerFillLevelBlockActionType());
         com.aetherianartificer.pheno.action.block.BlockActionTypes.register(
                 new com.aetherianartificer.pheno.action.block.types.LowerFillLevelBlockActionType());
         com.aetherianartificer.pheno.action.block.BlockActionTypes.register(

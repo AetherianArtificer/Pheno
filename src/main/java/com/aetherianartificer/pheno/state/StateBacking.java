@@ -37,7 +37,7 @@ public record StateBacking(
         amplifierLevels = Map.copyOf(amplifierLevels);
     }
 
-    static StateBacking parse(ResourceLocation id, JsonObject json) {
+    public static StateBacking parse(ResourceLocation id, JsonObject json) {
         PhenoSchema.validateRequired(json, SCHEMA);
         ResourceLocation state = DataPackLang.parseId(GsonHelper.getAsString(json, "state", ""));
         if (state == null) throw new IllegalArgumentException("'state' must be a resource id");

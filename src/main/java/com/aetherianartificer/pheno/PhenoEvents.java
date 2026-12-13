@@ -119,16 +119,16 @@ public final class PhenoEvents {
         }
     }
 
-    /** The damage after damage modifiers; 0 or less cancels it. Fires damage triggers on the original amount. */
+    /** The damage after damage modifiers; 0 or less cancels it. Damage triggers get the modified amount, or the original when it is canceled. */
     public static float incomingDamage(LivingEntity victim, DamageSource source, float amount) {
-        float modified = DamageHandler.modify(victim, source, amount);
-        PowerTriggers.onDamage(victim, source, amount);
+        float modified = PhenoHooks.modifyDamage(victim, source, DamageHandler.modify(victim, source, amount));
+        PowerTriggers.onDamage(victim, source, modified > 0f ? modified : amount);
         return modified;
     }
 
     /** Whether a power keeps the entity alive (the death event is canceled). */
     public static boolean preventDeath(LivingEntity entity, DamageSource source) {
-        return Prevents.tryPreventDeath(entity, source);
+        return PhenoHooks.survivesDeath(entity, source);
     }
 
     public static void death(LivingEntity entity, DamageSource source) {

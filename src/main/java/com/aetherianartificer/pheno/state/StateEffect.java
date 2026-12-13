@@ -52,7 +52,7 @@ public record StateEffect(ResourceLocation id, ResourceLocation state, @Nullable
         return floor != null && currentIndex >= definition.tiers().indexOf(floor);
     }
 
-    static StateEffect parse(ResourceLocation id, JsonObject json) {
+    public static StateEffect parse(ResourceLocation id, JsonObject json) {
         PhenoSchema.validateRequired(json, SCHEMA);
         ResourceLocation state = DataPackLang.parseId(GsonHelper.getAsString(json, "state", ""));
         if (state == null) throw new IllegalArgumentException("'state' must be a resource id");

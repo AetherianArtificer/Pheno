@@ -62,5 +62,11 @@
   "pheno.season.summer": "Été",
   "pheno.season.winter": "Hiver",
   "pheno.pack.kubejs_compat.name": "Ressources KubeJS",
-  "pheno.pack.kubejs_compat.description": "Ressources KubeJS chargées par Pheno"
+  "pheno.pack.kubejs_compat.description": "Ressources KubeJS chargées par Pheno",
+  "command.pheno.grant.success": "%s accordé à %s entités.",
+  "command.pheno.grant.unknown": "Aucun pouvoir de données « %s ».",
+  "command.pheno.revoke.success": "%s retiré à %s entités.",
+  "command.pheno.powers.heading": "%s possède %s pouvoirs :",
+  "command.pheno.powers.entry": "  %s (%s)",
+  "command.pheno.powers.entry.granted": "  %s (%s, accordé par commande)"
 }

@@ -71,8 +71,8 @@ class ExtensionRegistrationTest {
         assertEquals(RegistrationResult.Status.QUEUED, handedOver.status());
         assertEquals("apitest", handedOver.key());
         assertTrue(first.applied());
-        assertTrue(ConditionTypes.own("apitest:always").isPresent());
-        assertTrue(ValueTypes.own("apitest:seven").isPresent());
+        assertTrue(ConditionTypes.get("apitest:always").isPresent());
+        assertTrue(ValueTypes.get("apitest:seven").isPresent());
     }
 
     @Test
@@ -80,15 +80,15 @@ class ExtensionRegistrationTest {
         assertEquals("pheno:sneaky", REFUSED.get(RegistrationResult.Status.RESERVED_NAMESPACE));
         assertEquals("apitest:always", REFUSED.get(RegistrationResult.Status.TAKEN));
         assertNotNull(REFUSED.get(RegistrationResult.Status.INVALID_KEY));
-        assertFalse(ConditionTypes.own("pheno:sneaky").isPresent());
-        assertFalse(ConditionTypes.own("unnamespaced").isPresent());
-        assertFalse(ConditionTypes.own("apitest:upper").isPresent());
-        assertFalse(ConditionTypes.own("apitest:Upper").isPresent());
+        assertFalse(ConditionTypes.get("pheno:sneaky").isPresent());
+        assertFalse(ConditionTypes.get("unnamespaced").isPresent());
+        assertFalse(ConditionTypes.get("apitest:upper").isPresent());
+        assertFalse(ConditionTypes.get("apitest:Upper").isPresent());
     }
 
     @Test
     void theFirstRegistrationOfAKeyStays() {
-        var condition = ConditionTypes.own("apitest:always").orElseThrow()
+        var condition = ConditionTypes.get("apitest:always").orElseThrow()
                 .parse(JsonParser.parseString("{\"type\":\"apitest:always\"}").getAsJsonObject());
         assertNotNull(condition);
     }

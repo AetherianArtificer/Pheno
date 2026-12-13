@@ -33,7 +33,14 @@
     "SlotResultGateMixin",
     "LivingEntityPhenoMixin",
     "AnimalPhenoMixin",
-    "FoodDataPhenoMixin"
+    "FoodDataPhenoMixin",
+    "PlayerAffectedByFluidsMixin",
+    "LivingEntityWadeMixin",
+    "LivingEntityFluidJumpMixin",
+    "LivingEntityAffectedByFluidsMixin",
+    "FoodDataNaturalRegenMixin",
+    "EntityStuckImmunityMixin",
+    "EntityNoSwimMixin"
   ],
   "client": [
     "LivingEntityMobTypeMixin",

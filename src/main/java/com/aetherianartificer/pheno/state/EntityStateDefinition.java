@@ -113,7 +113,7 @@ public record EntityStateDefinition(
         return null;
     }
 
-    static EntityStateDefinition parse(ResourceLocation fileId, JsonObject json) {
+    public static EntityStateDefinition parse(ResourceLocation fileId, JsonObject json) {
         PhenoSchema.validateRequired(json, SCHEMA);
         ResourceLocation id = json.has("id")
                 ? DataPackLang.parseId(GsonHelper.getAsString(json, "id")) : fileId;

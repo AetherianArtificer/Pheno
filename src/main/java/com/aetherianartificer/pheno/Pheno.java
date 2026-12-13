@@ -93,7 +93,7 @@ public class Pheno {
         bus.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent e) ->
                 PhenoEvents.datapackSync(e.getPlayer(), e.getPlayerList().getPlayers()));
         bus.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> {
-            if (!townsteadPresent()) com.aetherianartificer.pheno.lang.command.PhenoCommand.register(e.getDispatcher(), e.getBuildContext());
+            if (!townsteadHasOwnCopy()) com.aetherianartificer.pheno.lang.command.PhenoCommand.register(e.getDispatcher(), e.getBuildContext());
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityMountEvent e) -> {
             if (e.isMounting() && !com.aetherianartificer.pheno.state.StateForms.canRide(e.getEntityMounting())) {
@@ -293,7 +293,7 @@ public class Pheno {
         bus.addListener((net.minecraftforge.event.OnDatapackSyncEvent e) ->
                 PhenoEvents.datapackSync(e.getPlayer(), e.getPlayerList().getPlayers()));
         bus.addListener((net.minecraftforge.event.RegisterCommandsEvent e) -> {
-            if (!townsteadPresent()) com.aetherianartificer.pheno.lang.command.PhenoCommand.register(e.getDispatcher(), e.getBuildContext());
+            if (!townsteadHasOwnCopy()) com.aetherianartificer.pheno.lang.command.PhenoCommand.register(e.getDispatcher(), e.getBuildContext());
         });
         bus.addListener((net.minecraftforge.event.entity.EntityMountEvent e) -> {
             if (e.isMounting() && !com.aetherianartificer.pheno.state.StateForms.canRide(e.getEntityMounting())) {
@@ -385,26 +385,40 @@ public class Pheno {
             com.aetherianartificer.pheno.capability.Capabilities.register(
                     new com.aetherianartificer.pheno.capability.ModifierAuraSource());
             com.aetherianartificer.pheno.lang.schema.PhenoSchemas.registerAll();
-            if (townsteadPresent()) com.aetherianartificer.pheno.compat.townstead.TownsteadTemperature.register();
-            // Townstead registers its own Tough As Nails influence; two would double every warming.
-            else com.aetherianartificer.pheno.compat.temperature.PlayerWarmth.register();
+            // Any Townstead registers its own Tough As Nails influence; two would double every warming.
+            if (!com.aetherianartificer.pheno.data.Mods.isLoaded("townstead")) com.aetherianartificer.pheno.compat.temperature.PlayerWarmth.register();
             // Other mods' kinds (pheno.api.v1), after all of Pheno's own so none of them can shadow one.
             com.aetherianartificer.pheno.api.impl.v1.Extensions.builtinsReady();
         });
     }
 
+    private static volatile Boolean townsteadCopy;
+
     /**
-     * Whether Townstead, which still carries its own copy of Pheno, is installed. Its copy then owns the
-     * {@code /pheno} command and the data folders both copies read, so content runs once.
+     * Whether a Townstead that still carries its own copy of Pheno is installed. Its copy then owns the
+     * {@code /pheno} command and the data folders both copies read, so content runs once. A Townstead without
+     * a copy uses this one and sets the host hooks itself.
      */
-    public static boolean townsteadPresent() {
-        return com.aetherianartificer.pheno.data.Mods.isLoaded("townstead");
+    public static boolean townsteadHasOwnCopy() {
+        Boolean known = townsteadCopy;
+        if (known == null) {
+            boolean found = false;
+            if (com.aetherianartificer.pheno.data.Mods.isLoaded("townstead")) {
+                try {
+                    Class.forName("com.aetherianartificer.townstead.pheno.action.ActionTypes", false, Pheno.class.getClassLoader());
+                    found = true;
+                } catch (ClassNotFoundException | LinkageError ignored) {
+                }
+            }
+            townsteadCopy = known = found;
+        }
+        return known;
     }
 
     private void addReloadListeners(AddReloadListenerEvent event) {
         // Data loads from here on, so another mod's kinds can no longer be registered.
         com.aetherianartificer.pheno.api.impl.v1.Extensions.close();
-        if (!townsteadPresent()) {
+        if (!townsteadHasOwnCopy()) {
             event.addListener(WHEEL_ACTIONS);
             event.addListener(new com.aetherianartificer.pheno.particle.DataParticles.Loader());
             event.addListener(new com.aetherianartificer.pheno.collection.CollectionJsonLoader());

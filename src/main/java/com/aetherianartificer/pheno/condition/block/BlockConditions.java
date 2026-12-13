@@ -344,7 +344,7 @@ public final class BlockConditions {
             }
             default: {
                 BlockCondition custom = extension(type, json);
-                return custom != null ? custom : com.aetherianartificer.pheno.compat.townstead.ForeignTypes.blockCondition(type, json);
+                return custom;
             }
         }
     }

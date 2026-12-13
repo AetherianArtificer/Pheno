@@ -22,7 +22,23 @@ import java.util.List;
  */
 public final class PowerTriggers {
 
+    /** Told of hits and finished work before any power's triggers run, whether or not anyone has a power for them. */
+    public interface Listener {
+        /** {@code victim} is about to take {@code amount} from {@code source}; armor and shields have not been applied. */
+        default void hurt(LivingEntity victim, DamageSource source, float amount) {}
+
+        /** {@code worker} finished one piece of work. Work a work trigger does itself is not reported. */
+        default void worked(LivingEntity worker, String verb, @Nullable net.minecraft.core.BlockPos pos,
+                            net.minecraft.world.item.ItemStack output) {}
+    }
+
+    private static final List<Listener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private PowerTriggers() {}
+
+    public static void listen(Listener listener) {
+        if (listener != null) LISTENERS.add(listener);
+    }
 
     /** Completed transfers only; conditions see the destination. Login and respawn do not call this. */
     public static void onEnterDimension(LivingEntity entity,
@@ -44,6 +60,7 @@ public final class PowerTriggers {
     public static void onDamage(LivingEntity victim, DamageSource source, float amount) {
         if (victim.level().isClientSide) return;
         LAST_DAMAGE.put(victim, amount);
+        for (Listener listener : LISTENERS) listener.hurt(victim, source, amount);
         com.aetherianartificer.pheno.combat.Casts.onHurt(victim);
         LivingEntity attacker = source.getEntity() instanceof LivingEntity le ? le : null;
         fire(victim, Trigger.WHEN_HURT, attacker, source, amount);
@@ -119,6 +136,7 @@ public final class PowerTriggers {
     public static void onWork(LivingEntity worker, String verb, @Nullable net.minecraft.core.BlockPos pos,
                               net.minecraft.world.item.ItemStack output) {
         if (worker.level().isClientSide || IN_WORK_TRIGGER.get()) return;
+        for (Listener listener : LISTENERS) listener.worked(worker, verb, pos, output);
         List<TriggerPowerType.Instance> triggers = Powers.componentsOf(worker, TriggerPowerType.Instance.class);
         if (triggers.isEmpty()) return;
         // Work done by a work trigger (a wider harvest) is not new work: it must not fire again.

@@ -27,14 +27,7 @@ public final class ItemActionTypes {
         }
     }
 
-    /** The type for a key: this copy's own, else the other copy of Pheno's, when that is installed. */
     public static Optional<ItemActionType> get(String key) {
-        Optional<ItemActionType> own = own(key);
-        return own.isPresent() ? own : com.aetherianartificer.pheno.compat.townstead.ForeignTypes.itemAction(key);
-    }
-
-    /** This copy's own type for a key, never the other copy's. The bridge asks only this, so a lookup never loops. */
-    public static Optional<ItemActionType> own(String key) {
         if (key == null) return Optional.empty();
         return Optional.ofNullable(TYPES.get(key.toLowerCase(Locale.ROOT)));
     }

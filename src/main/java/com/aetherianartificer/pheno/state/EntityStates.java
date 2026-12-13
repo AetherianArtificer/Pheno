@@ -46,6 +46,8 @@ public final class EntityStates {
     private static final Map<UUID, Map<ResourceLocation, Stored>> SESSION = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<ResourceLocation, Resolved>> PREVIOUS = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<ResourceLocation, Long>> NEXT_PERIODIC = new ConcurrentHashMap<>();
+    // Moves on whenever entries leave the two tables above, so no entity keeps using a map that was dropped.
+    private static final java.util.concurrent.atomic.AtomicLong RUNTIME_EPOCH = new java.util.concurrent.atomic.AtomicLong();
 
     // Who may hold which state (Roots register their declarations); everyone by default.
     private static volatile java.util.function.BiPredicate<LivingEntity, ResourceLocation> eligibility = (e, s) -> true;
@@ -262,11 +264,26 @@ public final class EntityStates {
     static void resetRuntime() {
         PREVIOUS.clear();
         NEXT_PERIODIC.clear();
+        RUNTIME_EPOCH.incrementAndGet();
     }
 
     public static Resolved resolve(LivingEntity entity, ResourceLocation stateId) {
         if (entity.level().isClientSide) return compute(entity, stateId);
         long now = entity.level().getGameTime();
+        EntityStateCache local = onServerThread(entity) ? EntityStateCache.of(entity) : null;
+        if (local != null) {
+            if (local.memoTime == now && local.memo != null) {
+                Resolved cached = local.memo.get(stateId);
+                if (cached != null) return cached;
+            }
+            Resolved resolved = compute(entity, stateId);
+            if (local.memoTime != now || local.memo == null) {
+                local.memo = new HashMap<>();
+                local.memoTime = now;
+            }
+            local.memo.put(stateId, resolved);
+            return resolved;
+        }
         synchronized (MEMO) {
             Memo memo = MEMO.get(entity);
             if (memo != null && memo.time == now) {
@@ -285,9 +302,50 @@ public final class EntityStates {
 
     /** Forget states read this tick, after a write or anything they sample changed. */
     public static void invalidate(LivingEntity entity) {
+        EntityStateCache local = EntityStateCache.of(entity);
+        if (local != null) {
+            local.memo = null;
+            local.memoTime = Long.MIN_VALUE;
+        }
         synchronized (MEMO) {
             MEMO.remove(entity);
         }
+    }
+
+    private static boolean onServerThread(LivingEntity entity) {
+        return entity.level() instanceof net.minecraft.server.level.ServerLevel level && level.getServer().isSameThread();
+    }
+
+    private static Map<ResourceLocation, Resolved> previousFor(LivingEntity entity) {
+        UUID uuid = entity.getUUID();
+        long epoch = RUNTIME_EPOCH.get();
+        EntityStateCache local = EntityStateCache.of(entity);
+        if (local != null && local.previous != null && local.previousEpoch == epoch && local.previousOwner == uuid) {
+            return local.previous;
+        }
+        Map<ResourceLocation, Resolved> previous = PREVIOUS.computeIfAbsent(uuid, ignored -> new HashMap<>());
+        if (local != null) {
+            local.previous = previous;
+            local.previousEpoch = epoch;
+            local.previousOwner = uuid;
+        }
+        return previous;
+    }
+
+    private static Map<ResourceLocation, Long> dueFor(LivingEntity entity) {
+        UUID uuid = entity.getUUID();
+        long epoch = RUNTIME_EPOCH.get();
+        EntityStateCache local = EntityStateCache.of(entity);
+        if (local != null && local.due != null && local.dueEpoch == epoch && local.dueOwner == uuid) {
+            return local.due;
+        }
+        Map<ResourceLocation, Long> due = NEXT_PERIODIC.computeIfAbsent(uuid, ignored -> new HashMap<>());
+        if (local != null) {
+            local.due = due;
+            local.dueEpoch = epoch;
+            local.dueOwner = uuid;
+        }
+        return due;
     }
 
     private static final class Memo {
@@ -400,8 +458,7 @@ public final class EntityStates {
     public static void tick(LivingEntity entity) {
         if (entity.level().isClientSide) return;
         applyPending(entity);
-        UUID uuid = entity.getUUID();
-        Map<ResourceLocation, Resolved> previous = PREVIOUS.computeIfAbsent(uuid, ignored -> new HashMap<>());
+        Map<ResourceLocation, Resolved> previous = previousFor(entity);
         long now = entity.level().getGameTime();
         for (EntityStateDefinition definition : definitions.values()) {
             Resolved before = previous.get(definition.id());
@@ -434,6 +491,7 @@ public final class EntityStates {
         UUID uuid = entity.getUUID();
         PREVIOUS.remove(uuid);
         NEXT_PERIODIC.remove(uuid);
+        RUNTIME_EPOCH.incrementAndGet();
         SESSION.remove(uuid);
     }
 
@@ -468,11 +526,12 @@ public final class EntityStates {
         }
         PREVIOUS.remove(replacement.getUUID());
         NEXT_PERIODIC.remove(replacement.getUUID());
+        RUNTIME_EPOCH.incrementAndGet();
     }
 
     private static void runPeriodic(LivingEntity entity, StateEffect effect, Resolved current, long now) {
         if (effect.whileActive() == null) return;
-        Map<ResourceLocation, Long> dueByEffect = NEXT_PERIODIC.computeIfAbsent(entity.getUUID(), ignored -> new HashMap<>());
+        Map<ResourceLocation, Long> dueByEffect = dueFor(entity);
         if (!current.active() || !matches(entity, effect, current)) {
             dueByEffect.remove(effect.id());
             return;

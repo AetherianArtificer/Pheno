@@ -56,7 +56,8 @@ public final class CanBuildConditionType implements ConditionType {
         return false;
     }
 
-    static boolean matches(String typeId, String name) {
+    /** Whether a building type id is the named building, at any tier and from any mod. */
+    public static boolean matches(String typeId, String name) {
         if (name.contains("/")) return typeId.equals(name);
         String base = typeId.substring(typeId.lastIndexOf('/') + 1);
         return base.equals(name) || TIER.matcher(base).replaceFirst("").equals(name);

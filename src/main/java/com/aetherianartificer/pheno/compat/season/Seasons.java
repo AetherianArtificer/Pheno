@@ -18,12 +18,27 @@ public final class Seasons {
         Optional<Boolean> wet(ServerLevel level, BlockPos pos);
     }
 
+    /** A host's own calendar, which then answers for the season and the year's phase. */
+    public interface Host {
+        Optional<Season> current(ServerLevel level);
+
+        java.util.OptionalDouble phase(ServerLevel level);
+    }
+
+    private static volatile Host host;
+
     private static volatile WetDry wetDry = (level, pos) -> Optional.empty();
 
     private Seasons() {}
 
+    public static void setHost(Host calendar) {
+        host = calendar;
+    }
+
     public static Optional<Season> current(ServerLevel level) {
         if (level == null) return Optional.empty();
+        Host h = host;
+        if (h != null) return h.current(level);
         if (Mods.isLoaded(SeasonMods.TFC_MOD_ID)) {
             Optional<Season> tfc = TfcBridge.currentState(level).map(TfcBridge.TfcState::season);
             if (tfc.isPresent()) return tfc;
@@ -57,6 +72,8 @@ public final class Seasons {
      */
     public static java.util.OptionalDouble phase(ServerLevel level) {
         if (level == null) return java.util.OptionalDouble.empty();
+        Host h = host;
+        if (h != null) return h.phase(level);
         double dayFraction = Math.floorMod(level.getDayTime(), 24000L) / 24000.0;
         if (Mods.isLoaded(SeasonMods.TFC_MOD_ID)) {
             var tfc = TfcBridge.currentState(level);

@@ -2,15 +2,16 @@ package com.aetherianartificer.pheno.mixin;
 
 import com.aetherianartificer.pheno.power.Power;
 import com.aetherianartificer.pheno.power.PowerCacheAccess;
+import com.aetherianartificer.pheno.state.EntityStateCache;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.List;
 
-/** Entity-owned, one-game-tick cache for resolved powers and active abilities. */
+/** Entity-owned caches: one game tick of resolved powers and active abilities, and the entity state lookups. */
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityPowerCacheMixin implements PowerCacheAccess {
+public abstract class LivingEntityPowerCacheMixin implements PowerCacheAccess, EntityStateCache.Access {
 
     @Unique private long pheno$powerTick = Long.MIN_VALUE;
     @Unique private long pheno$powerRevision = Long.MIN_VALUE;
@@ -18,6 +19,14 @@ public abstract class LivingEntityPowerCacheMixin implements PowerCacheAccess {
     @Unique private long pheno$abilityTick = Long.MIN_VALUE;
     @Unique private long pheno$abilityRevision = Long.MIN_VALUE;
     @Unique private long pheno$abilityMask;
+    @Unique private EntityStateCache pheno$stateCache;
+
+    @Override
+    public EntityStateCache pheno$stateCache() {
+        EntityStateCache cache = pheno$stateCache;
+        if (cache == null) pheno$stateCache = cache = new EntityStateCache();
+        return cache;
+    }
 
     @Override
     public List<Power> pheno$getCachedPowers(long gameTime, long sourceRevision) {

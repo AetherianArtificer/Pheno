@@ -35,7 +35,8 @@ public final class AttributeApplier {
 
     public static void tick(LivingEntity entity) {
         if (entity.level().isClientSide) return;
-        if ((entity.level().getGameTime() + entity.getId()) % INTERVAL != 0) return;
+        if (!com.aetherianartificer.pheno.PhenoHooks.due(entity, "attributes",
+                entity.level().getGameTime() + entity.getId(), INTERVAL)) return;
 
         ConditionContext ctx = new ConditionContext(entity);
         for (Power gene : Powers.active(entity)) {

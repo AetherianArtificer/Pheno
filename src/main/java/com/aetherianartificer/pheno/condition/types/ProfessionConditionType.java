@@ -82,8 +82,8 @@ public final class ProfessionConditionType implements ConditionType {
     private static boolean matchesPath(ConditionContext ctx, ResourceLocation actual, Set<String> paths) {
         if (paths.isEmpty()) return true;
         if (ctx.entity() == null) return false;
-        ResourceLocation path = host.path(ctx.entity(), actual);
-        return path != null && paths.contains(path.toString());
+        String path = host.path(ctx.entity(), actual);
+        return path != null && paths.contains(path);
     }
 
     private static boolean inTag(ResourceLocation profession, ResourceLocation tagId) {
@@ -100,8 +100,8 @@ public final class ProfessionConditionType implements ConditionType {
             return actual.equals(expected);
         }
 
-        /** The entity's career path within that profession, or null. */
-        default ResourceLocation path(net.minecraft.world.entity.LivingEntity entity, ResourceLocation profession) {
+        /** The id of the entity's career path within that profession, or null. */
+        default String path(net.minecraft.world.entity.LivingEntity entity, ResourceLocation profession) {
             return null;
         }
     }

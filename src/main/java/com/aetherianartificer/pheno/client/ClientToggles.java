@@ -22,6 +22,17 @@ public final class ClientToggles {
         return set != null && set.contains(id);
     }
 
+    /** Gives {@code toId} the toggles of {@code fromId} (a second model drawn as the first). */
+    public static void copy(int fromId, int toId) {
+        Set<String> set = TOGGLES.get(fromId);
+        if (set == null) TOGGLES.remove(toId);
+        else TOGGLES.put(toId, set);
+    }
+
+    public static void remove(int entityId) {
+        TOGGLES.remove(entityId);
+    }
+
     public static void clear() {
         TOGGLES.clear();
     }

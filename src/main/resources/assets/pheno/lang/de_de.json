@@ -2,5 +2,11 @@
   "pheno.season.autumn": "Herbst",
   "pheno.season.spring": "Frühling",
   "pheno.season.summer": "Sommer",
-  "pheno.season.winter": "Winter"
+  "pheno.season.winter": "Winter",
+  "container.pheno.personal_inventory": "Persönliches Inventar",
+  "pheno.ability.source.pack": "Datenpaket",
+  "pheno.ability.source.root": "Townstead-Wurzel",
+  "pheno.map.hand_drawn": "Eine handgezeichnete Karte",
+  "pheno.pack.kubejs_compat.name": "KubeJS-Ressourcen",
+  "pheno.pack.kubejs_compat.description": "Von Pheno geladene KubeJS-Ressourcen"
 }

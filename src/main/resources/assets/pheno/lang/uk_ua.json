@@ -2,5 +2,11 @@
   "pheno.season.autumn": "Осінь",
   "pheno.season.spring": "Весна",
   "pheno.season.summer": "Літо",
-  "pheno.season.winter": "Зима"
+  "pheno.season.winter": "Зима",
+  "container.pheno.personal_inventory": "Особистий інвентар",
+  "pheno.ability.source.pack": "Набір даних",
+  "pheno.ability.source.root": "Корінь Townstead",
+  "pheno.map.hand_drawn": "Карта, намальована від руки",
+  "pheno.pack.kubejs_compat.name": "Ресурси KubeJS",
+  "pheno.pack.kubejs_compat.description": "Ресурси KubeJS, завантажені Pheno"
 }

@@ -147,7 +147,7 @@ public final class ItemConditions {
             }
             default: {
                 ItemCondition custom = extension(type, json);
-                return custom != null ? custom : com.aetherianartificer.pheno.compat.townstead.ForeignTypes.itemCondition(type, json);
+                return custom;
             }
         }
     }

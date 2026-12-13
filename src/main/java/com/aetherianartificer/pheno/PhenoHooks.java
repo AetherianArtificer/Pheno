@@ -115,6 +115,28 @@ public final class PhenoHooks {
         return embodiment.test(entity);
     }
 
+    /** Decides when a check that runs every {@code interval} ticks is due for an entity. */
+    @FunctionalInterface
+    public interface Schedule {
+        /**
+         * {@code phase} is the entity's own tick count for this check; by default it is due when that divides evenly. A
+         * host whose entities skip ticks answers true once an interval has passed, so the check is late, never lost.
+         */
+        boolean due(LivingEntity entity, String check, long phase, int interval);
+    }
+
+    private static final Schedule EVERY_INTERVAL = (entity, check, phase, interval) -> phase % interval == 0;
+    private static volatile Schedule schedule = EVERY_INTERVAL;
+
+    /** Replaces when interval checks run. Null restores the default. */
+    public static void setSchedule(Schedule replacement) {
+        schedule = replacement == null ? EVERY_INTERVAL : replacement;
+    }
+
+    public static boolean due(LivingEntity entity, String check, long phase, int interval) {
+        return schedule.due(entity, check, phase, interval);
+    }
+
     /** How a host empties an equipment slot (a villager's held item may be a display prop or an inventory item). */
     public interface Equipment {
         /** Empties the slot and returns what it held. */
@@ -183,6 +205,40 @@ public final class PhenoHooks {
 
     public static void firePowerTick(LivingEntity entity) {
         for (java.util.function.Consumer<LivingEntity> listener : POWER_TICK) listener.accept(entity);
+    }
+
+    /** Changes damage an entity is about to take. */
+    @FunctionalInterface
+    public interface DamageModifier {
+        float modify(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount);
+    }
+
+    private static final java.util.List<DamageModifier> DAMAGE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Adds a damage modifier that runs after the powers' own, before damage triggers hear the amount. */
+    public static void addDamageModifier(DamageModifier modifier) {
+        DAMAGE.add(modifier);
+    }
+
+    public static float modifyDamage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        for (DamageModifier modifier : DAMAGE) amount = modifier.modify(victim, source, amount);
+        return amount;
+    }
+
+    private static final java.util.function.BiPredicate<LivingEntity, net.minecraft.world.damagesource.DamageSource> POWERS_GUARD =
+            com.aetherianartificer.pheno.prevent.Prevents::tryPreventDeath;
+    private static volatile java.util.function.BiPredicate<LivingEntity, net.minecraft.world.damagesource.DamageSource> deathGuard = POWERS_GUARD;
+
+    /**
+     * Replaces what keeps an entity alive at the death event. The default is the powers that prevent death
+     * ({@code Prevents.tryPreventDeath}); a replacement calls it among its own. Null restores the default.
+     */
+    public static void setDeathGuard(java.util.function.BiPredicate<LivingEntity, net.minecraft.world.damagesource.DamageSource> guard) {
+        deathGuard = guard == null ? POWERS_GUARD : guard;
+    }
+
+    public static boolean survivesDeath(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        return deathGuard.test(entity, source);
     }
 
     private static volatile java.util.function.Predicate<net.minecraft.world.entity.Mob> wantsLift = mob -> false;

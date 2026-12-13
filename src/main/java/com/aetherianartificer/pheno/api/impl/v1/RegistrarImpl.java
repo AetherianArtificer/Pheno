@@ -54,7 +54,7 @@ final class RegistrarImpl implements Registrar {
 
     @Override
     public RegistrationResult action(String key, JsonParser<Action> parser) {
-        RegistrationResult admitted = admit("action", key, parser, () -> com.aetherianartificer.pheno.action.ActionTypes.own(key).isPresent());
+        RegistrationResult admitted = admit("action", key, parser, () -> com.aetherianartificer.pheno.action.ActionTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.action.ActionTypes.register(new com.aetherianartificer.pheno.action.ActionType() {
             @Override public String key() { return key; }
@@ -68,7 +68,7 @@ final class RegistrarImpl implements Registrar {
 
     @Override
     public RegistrationResult condition(String key, JsonParser<Condition> parser) {
-        RegistrationResult admitted = admit("condition", key, parser, () -> com.aetherianartificer.pheno.condition.ConditionTypes.own(key).isPresent());
+        RegistrationResult admitted = admit("condition", key, parser, () -> com.aetherianartificer.pheno.condition.ConditionTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.condition.ConditionTypes.register(new com.aetherianartificer.pheno.condition.ConditionType() {
             @Override public String key() { return key; }
@@ -82,7 +82,7 @@ final class RegistrarImpl implements Registrar {
 
     @Override
     public RegistrationResult value(String key, JsonParser<Value> parser) {
-        RegistrationResult admitted = admit("value", key, parser, () -> com.aetherianartificer.pheno.value.ValueTypes.own(key).isPresent());
+        RegistrationResult admitted = admit("value", key, parser, () -> com.aetherianartificer.pheno.value.ValueTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.value.ValueTypes.register(new com.aetherianartificer.pheno.value.ValueType() {
             @Override public String key() { return key; }
@@ -96,7 +96,7 @@ final class RegistrarImpl implements Registrar {
 
     @Override
     public RegistrationResult blockAction(String key, JsonParser<BlockAction> parser) {
-        RegistrationResult admitted = admit("block action", key, parser, () -> com.aetherianartificer.pheno.action.block.BlockActionTypes.own(key).isPresent());
+        RegistrationResult admitted = admit("block action", key, parser, () -> com.aetherianartificer.pheno.action.block.BlockActionTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.action.block.BlockActionTypes.register(new com.aetherianartificer.pheno.action.block.BlockActionType() {
             @Override public String key() { return key; }
@@ -121,7 +121,7 @@ final class RegistrarImpl implements Registrar {
 
     @Override
     public RegistrationResult itemAction(String key, JsonParser<ItemAction> parser) {
-        RegistrationResult admitted = admit("item action", key, parser, () -> com.aetherianartificer.pheno.action.item.ItemActionTypes.own(key).isPresent());
+        RegistrationResult admitted = admit("item action", key, parser, () -> com.aetherianartificer.pheno.action.item.ItemActionTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.action.item.ItemActionTypes.register(new com.aetherianartificer.pheno.action.item.ItemActionType() {
             @Override public String key() { return key; }
@@ -147,7 +147,7 @@ final class RegistrarImpl implements Registrar {
     @Override
     public RegistrationResult biEntityCondition(String key, JsonParser<BiEntityCondition> parser) {
         RegistrationResult admitted = admit("bi-entity condition", key, parser,
-                () -> com.aetherianartificer.pheno.condition.bientity.BiEntityConditionTypes.own(key).isPresent());
+                () -> com.aetherianartificer.pheno.condition.bientity.BiEntityConditionTypes.get(key).isPresent());
         if (!admitted.applied()) return admitted;
         com.aetherianartificer.pheno.condition.bientity.BiEntityConditionTypes.register(new com.aetherianartificer.pheno.condition.bientity.BiEntityConditionType() {
             @Override public String key() { return key; }

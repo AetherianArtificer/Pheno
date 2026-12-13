@@ -2,5 +2,11 @@
   "pheno.season.autumn": "秋季",
   "pheno.season.spring": "春季",
   "pheno.season.summer": "夏季",
-  "pheno.season.winter": "冬季"
+  "pheno.season.winter": "冬季",
+  "container.pheno.personal_inventory": "个人物品栏",
+  "pheno.ability.source.pack": "数据包",
+  "pheno.ability.source.root": "Townstead 根源",
+  "pheno.map.hand_drawn": "一张手绘地图",
+  "pheno.pack.kubejs_compat.name": "KubeJS 资源",
+  "pheno.pack.kubejs_compat.description": "由 Pheno 加载的 KubeJS 资源"
 }
