@@ -29,8 +29,11 @@ import java.util.function.ToDoubleFunction;
 /** Pheno's implementation of {@link PhenoApiV1}, found by name through {@link PhenoApiV1#IMPLEMENTATION}. */
 public final class PhenoApiV1Impl implements PhenoApiV1 {
 
-    /** Revision 1, Pheno 0.2.0. */
-    static final int REVISION = 1;
+    static final int REVISION = 2;
+
+    @Override public java.util.Optional<com.aetherianartificer.pheno.api.v1.PackReports> packReports() {
+        return java.util.Optional.of(ReloadReports.INSTANCE);
+    }
 
     private final Nodes nodes = new NodesImpl();
     private final Powers powers = new PowersImpl();

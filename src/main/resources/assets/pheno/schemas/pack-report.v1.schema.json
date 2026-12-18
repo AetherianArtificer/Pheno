@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pheno pack report v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "pheno:pack_report/v1"
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "pack": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "status": {
+              "enum": [
+                "loaded",
+                "skipped",
+                "warning",
+                "error"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "suggestion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resource",
+            "pack",
+            "path",
+            "status",
+            "message",
+            "suggestion"
+          ],
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "sources"
+  ],
+  "additionalProperties": true
+}

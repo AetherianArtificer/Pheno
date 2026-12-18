@@ -1,6 +1,6 @@
 {
   "command.pheno.dump.failed": "Pheno dump failed: %s",
-  "command.pheno.dump.success": "Pheno: wrote types-manifest.json, reference.md, and gene.schema.json to %s",
+  "command.pheno.dump.success": "Pheno: wrote pack-report.json, types-manifest.json, reference.md, and gene.schema.json to %s",
   "command.pheno.expand.heading": "Canonical form of %s:",
   "command.pheno.expand.invalid_id": "Pheno expand: '%s' is not a valid ID.",
   "command.pheno.expand.not_found": "Pheno expand: gene resource not found: %s",

@@ -45,6 +45,9 @@ public interface PhenoApiV1 {
     /** Additive-change counter. Probe it once and cache the answer. */
     int getApiRevision();
 
+    /** Reload diagnostics for other mods. Available since revision 2. */
+    default java.util.Optional<PackReports> packReports() { return java.util.Optional.empty(); }
+
     /** Pheno's own version string, for logs. */
     String getModVersion();
 

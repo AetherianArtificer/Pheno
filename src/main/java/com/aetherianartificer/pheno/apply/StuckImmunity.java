@@ -31,7 +31,7 @@ public final class StuckImmunity {
         for (StuckImmunityPowerType.Instance immunity :
                 com.aetherianartificer.pheno.power.Powers.componentsOf(entity, StuckImmunityPowerType.Instance.class)) {
             for (ResourceLocation blockId : immunity.blocks()) {
-                if (state.is(BuiltInRegistries.BLOCK.get(blockId))) return true;
+                if (BuiltInRegistries.BLOCK.getOptional(blockId).map(state::is).orElse(false)) return true;
             }
         }
         return false;

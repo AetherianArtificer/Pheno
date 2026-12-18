@@ -334,6 +334,8 @@ public final class PhenoCommand {
         try {
             Path dir = phenoDir(source);
             Files.createDirectories(dir);
+            Files.writeString(dir.resolve("pack-report.json"),
+                    PRETTY.toJson(com.aetherianartificer.pheno.api.impl.v1.ReloadReports.dump()), StandardCharsets.UTF_8);
             Files.writeString(dir.resolve("types-manifest.json"),
                     PRETTY.toJson(SchemaGen.manifest()), StandardCharsets.UTF_8);
             Files.writeString(dir.resolve("reference.md"), SchemaGen.markdown(), StandardCharsets.UTF_8);
