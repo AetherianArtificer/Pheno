@@ -16,7 +16,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * {@code pheno:profession} — the entity's villager profession, by id
+ * {@code pheno:profession}: the entity's villager profession, by id
  * ({@code profession}: one id, tag, or a list, e.g. {@code "minecraft:farmer"} or
  * {@code "#examplepack:on_duty"}). Optional {@code path} accepts one career path id or a list,
  * answered by a professions host; without one, a {@code path} never matches.

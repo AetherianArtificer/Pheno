@@ -12,8 +12,8 @@ import net.minecraft.world.item.Item;
 /**
  * Lets only the bearer craft a recipe whose output is {@code result} (Roots' {@code recipe},
  * e.g. Arachnid web crafting). The recipe itself is a normal datapack recipe so it matches;
- * this gene gates *taking* the result — anyone without it sees the result but can't pick it
- * up. Output-item gated (so a non-gated recipe for the same item is gated too — keep the
+ * this gene gates taking the result: anyone without it sees the result but can't pick it
+ * up. Output-item gated (so a non-gated recipe for the same item is gated too: keep the
  * output distinct).
  *
  * <p>JSON: {@code { "type":"pheno:recipe", "result":"minecraft:cobweb" }}</p>

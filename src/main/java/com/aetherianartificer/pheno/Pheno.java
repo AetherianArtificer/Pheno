@@ -64,6 +64,11 @@ public class Pheno {
         });
         modBus.addListener(this::registerPayloads);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.aetherianartificer.pheno.client.PhenoClientConfig.takeOldSettings(
+                    net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
+            modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,
+                    com.aetherianartificer.pheno.client.PhenoClientConfig.SPEC);
+            com.aetherianartificer.pheno.client.PhenoClient.registerConfigScreen(modContainer);
             com.aetherianartificer.pheno.client.PhenoClient.init(modBus);
         }
         registerAssignables();
@@ -72,6 +77,9 @@ public class Pheno {
 
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> PhenoEvents.serverTick(e.getServer()));
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> PhenoEvents.serverStopping(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.level.SleepFinishedTimeEvent e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) PhenoEvents.nightSkipped(level, e.getNewTime());
+        });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> PhenoEvents.entityJoin(e.getEntity()));
         bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
             if (e.getEntity() instanceof net.minecraft.world.entity.LivingEntity living) PhenoEvents.livingTick(living);
@@ -218,6 +226,11 @@ public class Pheno {
                 com.aetherianartificer.pheno.power.data.EntityDataPowersS2CPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         com.aetherianartificer.pheno.power.data.EntityDataPowersS2CPayload.accept(payload)));
+        registrar.playToClient(
+                com.aetherianartificer.pheno.need.NeedsS2CPayload.TYPE,
+                com.aetherianartificer.pheno.need.NeedsS2CPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        com.aetherianartificer.pheno.need.NeedClientStore.accept(payload)));
         registrar.playToServer(
                 com.aetherianartificer.pheno.ability.ActivateAbilityC2SPayload.TYPE,
                 com.aetherianartificer.pheno.ability.ActivateAbilityC2SPayload.STREAM_CODEC,
@@ -262,6 +275,11 @@ public class Pheno {
         });
         PhenoNetwork.register();
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.aetherianartificer.pheno.client.PhenoClientConfig.takeOldSettings(
+                    net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get());
+            net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
+                    com.aetherianartificer.pheno.client.PhenoClientConfig.SPEC);
+            com.aetherianartificer.pheno.client.PhenoClient.registerConfigScreen();
             com.aetherianartificer.pheno.client.PhenoClient.init(modBus);
         }
         registerAssignables();
@@ -272,6 +290,9 @@ public class Pheno {
             if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) PhenoEvents.serverTick(e.getServer());
         });
         bus.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> PhenoEvents.serverStopping(e.getServer()));
+        bus.addListener((net.minecraftforge.event.level.SleepFinishedTimeEvent e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) PhenoEvents.nightSkipped(level, e.getNewTime());
+        });
         bus.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> PhenoEvents.entityJoin(e.getEntity()));
         bus.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) -> PhenoEvents.livingTick(e.getEntity()));
         bus.addListener((net.minecraftforge.event.TickEvent.PlayerTickEvent e) -> {
@@ -430,6 +451,7 @@ public class Pheno {
                     + "wheel actions and data particles, and owns /pheno");
         }
         // Pheno's own folders, never shared with Townstead's copy.
+        event.addListener(new com.aetherianartificer.pheno.need.NeedLoader());
         event.addListener(new com.aetherianartificer.pheno.power.data.DataPowerLoaders.Powers());
         event.addListener(new com.aetherianartificer.pheno.power.data.DataPowerLoaders.Grants());
         event.addListener(new com.aetherianartificer.pheno.ability.ResourceHudDefinitions.ColorThemeLoader());

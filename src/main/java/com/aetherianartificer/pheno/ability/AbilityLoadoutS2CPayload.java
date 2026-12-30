@@ -14,8 +14,8 @@ import java.util.List;
 /**
  * Server → client: the player's resolved ability slots, for the wheel to draw.
  *
- * <p>Resolved rather than raw. The client cannot run {@code slottables()} — that walks the power
- * layer, which is server state — and it has no way to know a cooldown, so it is told the answer
+ * <p>Resolved rather than raw. The client cannot run {@code slottables()}, which walks the power
+ * layer, which is server state, and it has no way to know a cooldown, so it is told the answer
  * instead of the ingredients. Names arrive pre-rendered, matching how the career screen already
  * ships its strings.</p>
  *
@@ -66,7 +66,7 @@ public record AbilityLoadoutS2CPayload(List<Entry> entries, List<Option> availab
     /**
      * Something the player owns and could prepare, whether or not it is in a slot.
      *
-     * <p>{@code source} is what it came from — a career's name, or Root — so the picker can group
+     * <p>{@code source} is what it came from (a career's name, or Root), so the picker can group
      * hundreds of abilities into something a person can find one in.</p>
      */
     public record Option(String id, String name, String icon, String source, boolean toggle,

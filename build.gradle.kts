@@ -78,11 +78,11 @@ tasks.withType<Test> {
 // The public API alone, for other mods to compile against (compileOnly, never shipped by them).
 tasks.register<Jar>("apiJar") {
     group = "build"
-    description = "Packages only com.aetherianartificer.pheno.api.v1 for consumers to compile against."
+    description = "Packages com.aetherianartificer.pheno.api.v1 and the money core for consumers to compile against."
     archiveBaseName.set("pheno-api")
     archiveClassifier.set("v1")
-    from(sourceSets.main.get().output) { include("com/aetherianartificer/pheno/api/v1/**") }
-    from(sourceSets.main.get().allSource) { include("com/aetherianartificer/pheno/api/v1/**") }
+    from(sourceSets.main.get().output) { include("com/aetherianartificer/pheno/api/v1/**", "com/aetherianartificer/pheno/money/**") }
+    from(sourceSets.main.get().allSource) { include("com/aetherianartificer/pheno/api/v1/**", "com/aetherianartificer/pheno/money/**") }
     dependsOn(tasks.named("classes"))
 }
 

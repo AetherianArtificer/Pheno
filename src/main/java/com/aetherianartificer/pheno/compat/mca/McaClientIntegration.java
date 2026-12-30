@@ -3,6 +3,8 @@ package com.aetherianartificer.pheno.compat.mca;
 import com.aetherianartificer.pheno.ability.Ability;
 import com.aetherianartificer.pheno.client.ClientPowers;
 import com.aetherianartificer.pheno.locomotion.FallStyle;
+import net.conczin.mca.MCAClient;
+import net.conczin.mca.entity.VillagerLike;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +35,8 @@ public final class McaClientIntegration {
             public boolean expresses(LivingEntity entity) {
                 if (entity instanceof Player player) {
                     try {
-                        return net.conczin.mca.MCAClient.useVillagerRenderer(player.getUUID());
+                        return MCAClient.isPlayerRendererAllowed() && MCAClient.getPlayerData(player.getUUID())
+                                .filter(data -> data.getPlayerModel() == VillagerLike.PlayerModel.VILLAGER).isPresent();
                     } catch (Throwable ignored) {
                         return true;
                     }

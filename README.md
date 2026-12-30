@@ -6,6 +6,8 @@ Minecraft 1.21.1 (NeoForge) and 1.20.1 (Forge).
 
 ## Building
 
+Put the MCA Reborn jars named in `gradle.properties` in `libs/`. Pheno needs them to compile, not to run.
+
 ```
 ./gradlew :1.21.1-neoforge:build
 ./gradlew :1.20.1-forge:build

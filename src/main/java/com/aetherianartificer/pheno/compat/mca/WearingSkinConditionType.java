@@ -69,8 +69,8 @@ public final class WearingSkinConditionType implements ConditionType {
     /** Client-only MCAClient access, isolated so dedicated servers never load it. */
     private static final class ClientPlayerClothes {
         static String of(net.minecraft.world.entity.player.Player player) {
-            var data = net.conczin.mca.MCAClient.playerData.get(player.getUUID());
-            return data == null ? null : data.getClothes();
+            return net.conczin.mca.MCAClient.getPlayerData(player.getUUID())
+                    .map(VillagerLike::getClothes).orElse(null);
         }
     }
 }

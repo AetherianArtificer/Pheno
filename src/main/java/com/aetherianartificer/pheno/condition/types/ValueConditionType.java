@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.util.GsonHelper;
 
 /**
- * {@code pheno:value} — the general gate: compare one number to another.
+ * {@code pheno:value}: the general gate: compare one number to another.
  *
  * <pre>
  *   { "type": "pheno:value",

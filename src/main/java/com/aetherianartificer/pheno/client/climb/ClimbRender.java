@@ -99,6 +99,11 @@ public final class ClimbRender {
         if (entity == mc.player && mc.player.input.jumping) return null;
         float reach = attached ? STICKY_REACH : REACH;
         AABB box = entity.getBoundingBox();
+        // The horizontal and ceiling samples all lie inside this swept volume.
+        // Leave the bottom unchanged so a floor below cannot trigger wall probes.
+        // Near a surface retain the exact direction weights and corner hysteresis.
+        if (!attached && entity != mc.player && entity.level().noCollision(entity,
+                box.inflate(reach, 0, reach).expandTowards(0, reach, 0))) return null;
         Vector3f best = null;
         float bestScore = 0f;
         for (Direction d : Direction.Plane.HORIZONTAL) {

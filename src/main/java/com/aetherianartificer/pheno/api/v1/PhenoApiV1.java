@@ -64,6 +64,9 @@ public interface PhenoApiV1 {
     /** The powers an entity carries. */
     Powers powers();
 
+    /** The needs entities carry. Available since revision 3. */
+    default java.util.Optional<Needs> needs() { return java.util.Optional.empty(); }
+
     /** Answers Pheno asks of the mods around it (flags, readings, carriers, lost parts). */
     Hooks hooks();
 }

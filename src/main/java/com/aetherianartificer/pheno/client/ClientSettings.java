@@ -40,4 +40,8 @@ public final class ClientSettings {
         if (isReduceMotion()) return 0f;
         return (float) Minecraft.getInstance().options.screenEffectScale().get().doubleValue();
     }
+
+    public static boolean highContrast() {
+        return Minecraft.getInstance().options.highContrast().get();
+    }
 }

@@ -371,6 +371,8 @@ public final class PhenoHooks {
     /** A reading from the registered sources, or NaN when none answers. */
     public static double reading(String key, LivingEntity entity) {
         ToDoubleFunction<LivingEntity> reading = READINGS.get(key);
-        return reading == null || entity == null ? Double.NaN : reading.applyAsDouble(entity);
+        if (entity == null) return Double.NaN;
+        double value = reading == null ? Double.NaN : reading.applyAsDouble(entity);
+        return Double.isNaN(value) ? com.aetherianartificer.pheno.need.Needs.answer(key, entity) : value;
     }
 }

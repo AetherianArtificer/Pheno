@@ -251,7 +251,7 @@ public final class ActiveAbilities {
         }
         boolean fired = fire(player, new Resolved(slotted.geneId(), (ActiveAbilityPowerType.Instance) slotted.instance()));
         // Co-bound actives declared on this slot (not bound anywhere in the map themselves):
-        // conditions and cooldowns decide which runs. A press does exactly ONE thing — stop at
+        // conditions and cooldowns decide which runs. A press does exactly one thing: stop at
         // the first success, or a cast that flips state (vanish) hands the very same press to
         // its counter-cast (unveil), whose condition now passes against the mutated state, and
         // the pair self-cancels within one tick.
@@ -274,7 +274,7 @@ public final class ActiveAbilities {
     /**
      * Villager auto-use, throttled: fires each opt-in active whose trigger and gate
      * pass, and manages opt-in toggle genes (held ON while their trigger is true,
-     * released when it stops — a mender switching on beside a hurt neighbour).
+     * released when it stops, like a mender switching on beside a hurt neighbour).
      */
     public static void aiTick(net.minecraft.world.entity.Mob villager) {
         if (villager.level().isClientSide) return;

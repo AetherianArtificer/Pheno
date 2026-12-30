@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
  * Scopes the suppression of natural (food-driven) health regen to the body of
  * {@code FoodData.tick}. The food-tick mixin raises the flag around the tick, and the
  * heal listener cancels a heal that fires while it is up <em>and</em> the entity
- * expresses {@link DisableRegenPowerType} — so only the regen vanilla performs inside
+ * expresses {@link DisableRegenPowerType}, so only the regen vanilla performs inside
  * the food tick is blocked, not potions, golden apples, or regeneration effects.
  *
  * <p>The flag is a {@link ThreadLocal} because the server ticks each player's

@@ -16,6 +16,13 @@ final class PhenoBootstrap {
             com.aetherianartificer.pheno.compat.mca.McaIntegration.register();
             Pheno.LOGGER.info("[pheno] MCA Reborn found: MCA conditions, villager carriers and body scale on");
         }
+        // Townstead registers its own.
+        if (!com.aetherianartificer.pheno.data.Mods.isLoaded("townstead")) {
+            com.aetherianartificer.pheno.condition.ConditionTypes.register(
+                    new com.aetherianartificer.pheno.habit.HabitDueConditionType());
+            com.aetherianartificer.pheno.action.block.BlockActionTypes.register(
+                    new com.aetherianartificer.pheno.habit.HabitDoneBlockActionType());
+        }
     }
 
     static void registerConditionTypes() {
@@ -26,8 +33,6 @@ final class PhenoBootstrap {
         com.aetherianartificer.pheno.condition.types.StateConditionType[] states = {
                 new com.aetherianartificer.pheno.condition.types.StateConditionType(
                         "pheno:on_fire", ctx -> ctx.entity().isOnFire()),
-                new com.aetherianartificer.pheno.condition.types.StateConditionType(
-                        "pheno:exists", ctx -> true),
                 new com.aetherianartificer.pheno.condition.types.StateConditionType(
                         "pheno:daytime", ctx -> ctx.level().isDay()),
                 new com.aetherianartificer.pheno.condition.types.StateConditionType(
@@ -55,8 +60,6 @@ final class PhenoBootstrap {
                             return ctx.entity() instanceof net.minecraft.world.entity.OwnableEntity ownable
                                     && ownable.getOwnerUUID() != null;
                         }),
-                new com.aetherianartificer.pheno.condition.types.StateConditionType(
-                        "pheno:hostile", ctx -> ctx.entity() instanceof net.minecraft.world.entity.monster.Enemy),
                 new com.aetherianartificer.pheno.condition.types.StateConditionType(
                         "pheno:alive", ctx -> ctx.entity().isAlive()),
                 new com.aetherianartificer.pheno.condition.types.StateConditionType(
@@ -332,6 +335,8 @@ final class PhenoBootstrap {
         com.aetherianartificer.pheno.value.ValueTypes.register(
                 new com.aetherianartificer.pheno.value.types.ResourceValueType());
         com.aetherianartificer.pheno.value.ValueTypes.register(
+                new com.aetherianartificer.pheno.value.types.NeedValueType());
+        com.aetherianartificer.pheno.value.ValueTypes.register(
                 new com.aetherianartificer.pheno.value.types.BlockDataValueType());
         com.aetherianartificer.pheno.value.ValueTypes.register(
                 new com.aetherianartificer.pheno.value.types.ArithmeticValueType());
@@ -535,6 +540,8 @@ final class PhenoBootstrap {
         registerBlockActionTypes();
         com.aetherianartificer.pheno.action.ActionTypes.register(
                 new com.aetherianartificer.pheno.action.types.ChangeResourceActionType());
+        com.aetherianartificer.pheno.action.ActionTypes.register(
+                new com.aetherianartificer.pheno.action.types.ChangeNeedActionType());
         com.aetherianartificer.pheno.action.ActionTypes.register(
                 new com.aetherianartificer.pheno.action.types.ResourceTransferActionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
@@ -787,6 +794,8 @@ final class PhenoBootstrap {
                 new com.aetherianartificer.pheno.condition.types.ToggledConditionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
                 new com.aetherianartificer.pheno.condition.types.ResourceConditionType());
+        com.aetherianartificer.pheno.condition.ConditionTypes.register(
+                new com.aetherianartificer.pheno.condition.types.NeedConditionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(
                 new com.aetherianartificer.pheno.condition.types.EntityGroupConditionType());
         com.aetherianartificer.pheno.condition.ConditionTypes.register(

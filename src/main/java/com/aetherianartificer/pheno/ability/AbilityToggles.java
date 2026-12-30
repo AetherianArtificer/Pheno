@@ -29,7 +29,7 @@ public final class AbilityToggles {
 
     private AbilityToggles() {}
 
-    /** Raw deviation state — for a default-off toggle this reads as "on". */
+    /** Raw deviation state: for a default-off toggle this reads as "on". */
     public static boolean isOn(LivingEntity entity, ResourceLocation geneId) {
         Set<ResourceLocation> set = FLIPPED.get(entity.getUUID());
         return set != null && set.contains(geneId);
@@ -112,7 +112,7 @@ public final class AbilityToggles {
         data.put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, owner);
     }
 
-    /** Whether the entity has any toggle deviating from its default — a cheap gate for per-tick AI. */
+    /** Whether the entity has any toggle deviating from its default. A cheap gate for per-tick AI. */
     public static boolean hasAny(LivingEntity entity) {
         Set<ResourceLocation> set = FLIPPED.get(entity.getUUID());
         return set != null && !set.isEmpty();
@@ -121,7 +121,7 @@ public final class AbilityToggles {
     /**
      * Every expressed gene whose state lives in this map and is currently EFFECTIVELY on:
      * toggle-mode abilities (default XOR flip) AND standalone {@code pheno:toggle} genes
-     * (default-off). Both sync paths must use this — filtering by one gene kind silently
+     * (default-off). Both sync paths must use this: filtering by one gene kind silently
      * strands the other kind's state server-side (the client gates then never fire,
      * invisibly). The wire carries effective state, so clients never need the defaults.
      */
@@ -173,7 +173,7 @@ public final class AbilityToggles {
     /**
      * Sync the player's live on-set, keyed by network id: to the player themself
      * (so the controlling client can predict toggle-driven movement abilities) AND
-     * to everyone tracking them (so toggle-gated visuals — deployed wings — render
+     * to everyone tracking them (so toggle-gated visuals such as deployed wings render
      * on other clients too). Carries only currently-expressed toggle genes that are on.
      */
     public static void syncTo(ServerPlayer player) {

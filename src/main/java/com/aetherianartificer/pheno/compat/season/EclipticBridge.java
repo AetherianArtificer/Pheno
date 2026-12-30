@@ -45,7 +45,7 @@ public final class EclipticBridge {
      * 24000/day, same as Townstead's counter); {@code termLength} is the
      * configured {@code lastingDaysOfEachTerm}; {@code season} is nullable.
      * Unlike Serene, Ecliptic tracks a real year and an absolute day, so no
-     * external cycle counting is needed — the anchor is {@code absDay} itself.
+     * external cycle counting is needed: the anchor is {@code absDay} itself.
      */
     public record EclipticState(int absDay, int termLength, Season season) {}
 

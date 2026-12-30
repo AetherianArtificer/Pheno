@@ -13,6 +13,7 @@ import com.aetherianartificer.pheno.harvest.InnateTool;
 import com.aetherianartificer.pheno.harvest.ModifyHarvest;
 import com.aetherianartificer.pheno.hook.PowerHooks;
 import com.aetherianartificer.pheno.mobsignore.MobsIgnore;
+import com.aetherianartificer.pheno.need.Needs;
 import com.aetherianartificer.pheno.power.PowerTicks;
 import com.aetherianartificer.pheno.power.types.PreventPowerType;
 import com.aetherianartificer.pheno.prevent.Prevents;
@@ -32,6 +33,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Loader-neutral handlers for the game events Pheno's appliers hang off. {@link Pheno} maps each
@@ -54,10 +58,22 @@ public final class PhenoEvents {
         com.aetherianartificer.pheno.combat.Casts.clear();
         com.aetherianartificer.pheno.combat.Wards.clearAll();
         com.aetherianartificer.pheno.state.TimedFlags.clearAll();
+        com.aetherianartificer.pheno.habit.Habits.clearAll();
         com.aetherianartificer.pheno.reservation.Reservations.clear(server);
         com.aetherianartificer.pheno.field.CloudManager.clear();
         com.aetherianartificer.pheno.power.data.DataPowerSync.clear();
         com.aetherianartificer.pheno.compat.temperature.PlayerWarmth.clear();
+        Needs.clear();
+    }
+
+    public static void nightSkipped(net.minecraft.server.level.ServerLevel level, long dayTime) {
+        double seconds = (dayTime - level.getDayTime()) / 20.0;
+        List<LivingEntity> living = new ArrayList<>();
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof LivingEntity one) living.add(one);
+        }
+        // Entering a band can spawn or remove entities.
+        for (LivingEntity one : living) Needs.pass(one, seconds);
     }
 
     public static void entityJoin(Entity entity) {
@@ -70,6 +86,7 @@ public final class PhenoEvents {
     public static void livingTick(LivingEntity entity) {
         if (entity.level().isClientSide) return;
         com.aetherianartificer.pheno.power.data.DataPowerSync.tick(entity);
+        Needs.tick(entity);
         if (entity instanceof Player || !(entity instanceof Mob mob)) return;
         if (!PhenoHooks.canCarry(mob) || PowerTicks.isHostTicked(mob)) return;
         PowerTicks.tickMob(mob);
@@ -91,6 +108,7 @@ public final class PhenoEvents {
 
     /** After a data reload, or when one player joins: the data-power catalog. */
     public static void datapackSync(@Nullable ServerPlayer player, Iterable<ServerPlayer> everyone) {
+        if (player == null) Needs.tagsChanged();
         if (player != null) com.aetherianartificer.pheno.power.data.DataPowerSync.login(player);
         else com.aetherianartificer.pheno.power.data.DataPowerSync.reloaded(everyone);
     }
@@ -106,6 +124,7 @@ public final class PhenoEvents {
     public static void clone(Player original, Player replacement, boolean wasDeath) {
         ResourceValues.onClone(original, replacement, wasDeath);
         EntityStates.onClone(original, replacement, wasDeath);
+        Needs.onClone(original, replacement, wasDeath);
         AbilityToggles.onClone(replacement);
         if (wasDeath) KeepInventory.onClone(original, replacement);
     }
@@ -113,6 +132,7 @@ public final class PhenoEvents {
     public static void startTracking(ServerPlayer watcher, Entity target) {
         com.aetherianartificer.pheno.state.StateForms.syncTo(watcher, target);
         com.aetherianartificer.pheno.power.data.DataPowerSync.startTracking(watcher, target);
+        Needs.startTracking(watcher, target);
         if (target instanceof LivingEntity living) {
             com.aetherianartificer.pheno.cosmetic.CosmeticWear.syncToWatcher(watcher, living);
             AbilityToggles.syncToWatcher(watcher, living);

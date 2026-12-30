@@ -56,7 +56,7 @@ public final class LSOBridge implements ThirstCompatBridge {
     private Method getCapacityTagMethod;
     private Method setCapacityTagMethod;
     private Method getPlayerThirstMethod;
-    // ThirstUtil.takeDrink(Player, int hydration, float saturation) — the same pair of fields
+    // ThirstUtil.takeDrink(Player, int hydration, float saturation): the same pair of fields
     // LSO's own JsonThirstConsumable carries, and the path its drinking already takes.
     private Method takeDrinkMethod;
     // CanteenItem
@@ -153,7 +153,7 @@ public final class LSOBridge implements ThirstCompatBridge {
 
     @Override
     public PurityResult evaluatePurity(int purity, RandomSource random) {
-        // LSO handles effects via its data-driven consumable system — no sickness rolls
+        // LSO handles effects via its data-driven consumable system, so no sickness rolls
         return new PurityResult(true, false, false, purity);
     }
 
@@ -426,7 +426,7 @@ public final class LSOBridge implements ThirstCompatBridge {
                 hydrationRain = enumValueOf(hydrationEnum, "RAIN");
                 hydrationNormal = enumValueOf(hydrationEnum, "NORMAL");
             } catch (Exception ignored) {
-                // Enum constants not critical — fallback to name matching
+                // Enum constants not critical, fallback to name matching
             }
 
             // Config.Baked.thirstEnabled
@@ -459,7 +459,7 @@ public final class LSOBridge implements ThirstCompatBridge {
                         return;
                     }
                 } catch (Exception ignored) {
-                    // Can't read config — assume enabled
+                    // Can't read config, assume enabled
                 }
             }
 

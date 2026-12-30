@@ -26,7 +26,7 @@ import java.util.List;
  * {@code magic} (Apugli; direct or indirect magic damage),
  * and {@code attacker} (an entity condition on the source's attacker); plus
  * {@code and}/{@code or}/{@code constant}. {@code "inverted":true} negates. (The six
- * deprecated flag conditions — fire, explosive, falling, etc. — are just
+ * deprecated flag conditions (fire, explosive, falling, etc.) are just
  * {@code in_tag} on vanilla damage-type tags and are not included.)
  */
 public final class DamageConditions {

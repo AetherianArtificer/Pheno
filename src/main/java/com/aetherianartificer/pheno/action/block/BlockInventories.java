@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>The capability is asked first, then the plain {@link Container} interface. That fallback is
  * not a nicety: a mod only exposes an item-handler capability if it registers one, and a
  * multi-loader mod written against vanilla interfaces usually does not. Farm &amp; Charm is the
- * case in point — its stove and cooking pot are {@link WorldlyContainer}s with no capability, so
+ * case in point: its stove and cooking pot are {@link WorldlyContainer}s with no capability, so
  * asking only the capability returned nothing, every one of its stations reported FOREIGN, and
  * {@code classify} turned that into BLOCKED. The cook stood in a fully stocked kitchen and could
  * not see inside a single machine.</p>

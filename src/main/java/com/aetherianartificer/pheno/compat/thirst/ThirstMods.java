@@ -1,13 +1,16 @@
 package com.aetherianartificer.pheno.compat.thirst;
 
+import com.aetherianartificer.pheno.PhenoHooks;
+import com.aetherianartificer.pheno.need.Needs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The thirst mod that owns players' thirst, picked the way Townstead's automatic preference does:
- * Legendary Survival Overhaul, then Thirst Was Reclaimed or Thirst Was Taken (they share a mod id),
- * then Tough As Nails. A backend whose thirst is switched off counts as absent.
+ * The thirst mod that owns players' thirst. Survival Needs comes first, since it replaces hunger
+ * too. The rest go the way Townstead's automatic preference does: Legendary Survival Overhaul,
+ * then Thirst Was Reclaimed or Thirst Was Taken (they share a mod id), then Tough As Nails. A
+ * backend whose thirst is switched off counts as absent.
  */
 public final class ThirstMods {
 
@@ -39,12 +42,13 @@ public final class ThirstMods {
 
     private static synchronized void resolve() {
         if (resolved) return;
+        ThirstCompatBridge needs = SurvivalNeedsThirstBridge.INSTANCE.isActive() ? SurvivalNeedsThirstBridge.INSTANCE : null;
         ThirstCompatBridge lso = LSOBridge.INSTANCE.isActive() ? LSOBridge.INSTANCE : null;
         ThirstCompatBridge thirst = ThirstWasReclaimedBridge.INSTANCE.isActive()
                 ? ThirstWasReclaimedBridge.INSTANCE
                 : ThirstWasTakenBridge.INSTANCE.isActive() ? ThirstWasTakenBridge.INSTANCE : null;
         ThirstCompatBridge tan = ToughAsNailsThirstBridge.INSTANCE.isActive() ? ToughAsNailsThirstBridge.INSTANCE : null;
-        cached = lso != null ? lso : thirst != null ? thirst : tan;
+        cached = needs != null ? needs : lso != null ? lso : thirst != null ? thirst : tan;
         resolved = true;
     }
 
@@ -59,13 +63,14 @@ public final class ThirstMods {
             ThirstCompatBridge bridge = get();
             if (bridge != null) return bridge.playerThirst(player);
         }
-        return Double.NaN;
+        return PhenoHooks.reading("thirst", entity);
     }
 
     /** Restores hydration through the host or the player's thirst mod. No owner means nothing to restore. */
     public static void hydrate(LivingEntity entity, int immediate, int lasting) {
         HostHydration h = host;
         if (h != null && h.hydrate(entity, immediate, lasting)) return;
+        if (Needs.restore("thirst", entity, immediate / 20.0)) return;
         if (entity instanceof Player player) {
             ThirstCompatBridge bridge = get();
             if (bridge != null) bridge.restorePlayerThirst(player, immediate, lasting);

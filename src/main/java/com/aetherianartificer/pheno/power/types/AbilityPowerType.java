@@ -22,7 +22,7 @@ import java.util.Locale;
 /**
  * Grants an innate {@link Ability} (climbing, fire immunity, night vision, …).
  * {@code mode} is {@code passive} (always on, optionally gated by a {@link Condition})
- * or {@code toggle} (the player flips it on/off with an Root Ability key — a toggle
+ * or {@code toggle} (the player flips it on/off with an ability key; a toggle
  * binds to a {@code slot}, shared with active abilities; omit for auto-assignment).
  * A toggle's {@code default} is {@code off} (a deployed thing, like wings) or {@code on}
  * (an innate sense the bearer can suppress, like darkvision); reload restores the

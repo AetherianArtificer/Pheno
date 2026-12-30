@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * Body render opacity while the condition holds: 1 = solid, 0 = unseen. Overrides the
  * default target (0 when the invisible flag is set, 1 otherwise), so it expresses both
  * imperfect invisibility (a shimmer at {@code alpha} 0.15 gated on {@code pheno:invisible})
- * and standing translucency (a ghost race at 0.5 with no condition). Pure render — mob
+ * and standing translucency (a ghost race at 0.5 with no condition). Pure render: mob
  * sight and nameplate hiding are untouched. Applied client-side by {@code InvisFade},
  * which eases between opacity targets; the condition is re-evaluated there on the
  * bearer's client, so it should stick to entity-state conditions (server-only conditions

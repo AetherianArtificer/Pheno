@@ -87,6 +87,10 @@ public final class PhenoNetwork {
                 com.aetherianartificer.pheno.power.data.EntityDataPowersS2CPayload::write,
                 com.aetherianartificer.pheno.power.data.EntityDataPowersS2CPayload::read,
                 com.aetherianartificer.pheno.power.data.EntityDataPowersS2CPayload::accept);
+        registerS2C(com.aetherianartificer.pheno.need.NeedsS2CPayload.class,
+                com.aetherianartificer.pheno.need.NeedsS2CPayload::write,
+                com.aetherianartificer.pheno.need.NeedsS2CPayload::read,
+                com.aetherianartificer.pheno.need.NeedClientStore::accept);
         registerC2S(com.aetherianartificer.pheno.ability.ActivateAbilityC2SPayload.class,
                 com.aetherianartificer.pheno.ability.ActivateAbilityC2SPayload::write,
                 com.aetherianartificer.pheno.ability.ActivateAbilityC2SPayload::read,

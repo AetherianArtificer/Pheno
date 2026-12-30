@@ -9,6 +9,7 @@ import com.aetherianartificer.pheno.api.v1.Condition;
 import com.aetherianartificer.pheno.api.v1.Hooks;
 import com.aetherianartificer.pheno.api.v1.ItemAction;
 import com.aetherianartificer.pheno.api.v1.ItemCondition;
+import com.aetherianartificer.pheno.api.v1.Needs;
 import com.aetherianartificer.pheno.api.v1.Nodes;
 import com.aetherianartificer.pheno.api.v1.PhenoApiV1;
 import com.aetherianartificer.pheno.api.v1.Powers;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
@@ -29,7 +31,7 @@ import java.util.function.ToDoubleFunction;
 /** Pheno's implementation of {@link PhenoApiV1}, found by name through {@link PhenoApiV1#IMPLEMENTATION}. */
 public final class PhenoApiV1Impl implements PhenoApiV1 {
 
-    static final int REVISION = 2;
+    static final int REVISION = 3;
 
     @Override public java.util.Optional<com.aetherianartificer.pheno.api.v1.PackReports> packReports() {
         return java.util.Optional.of(ReloadReports.INSTANCE);
@@ -38,6 +40,7 @@ public final class PhenoApiV1Impl implements PhenoApiV1 {
     private final Nodes nodes = new NodesImpl();
     private final Powers powers = new PowersImpl();
     private final Hooks hooks = new HooksImpl();
+    private final Needs needs = new NeedsImpl();
 
     @Override public int getApiVersion() { return 1; }
     @Override public int getApiRevision() { return REVISION; }
@@ -61,6 +64,7 @@ public final class PhenoApiV1Impl implements PhenoApiV1 {
     @Override public Nodes nodes() { return nodes; }
     @Override public Powers powers() { return powers; }
     @Override public Hooks hooks() { return hooks; }
+    @Override public Optional<Needs> needs() { return Optional.of(needs); }
 
     private static final class NodesImpl implements Nodes {
         @Override
@@ -196,6 +200,43 @@ public final class PhenoApiV1Impl implements PhenoApiV1 {
         public String group(LivingEntity entity) {
             if (entity == null) return "DEFAULT";
             return com.aetherianartificer.pheno.power.EntityGroups.of(entity).name();
+        }
+    }
+
+    private static final class NeedsImpl implements Needs {
+        private static Need view(com.aetherianartificer.pheno.need.Needs.Reading need) {
+            return new Need(need.id(), need.value(), need.min(), need.max(), need.band());
+        }
+
+        @Override
+        public List<Need> of(LivingEntity entity) {
+            if (entity == null) return List.of();
+            return com.aetherianartificer.pheno.need.Needs.of(entity).stream().map(NeedsImpl::view).toList();
+        }
+
+        @Override
+        public Optional<Need> get(LivingEntity entity, ResourceLocation id) {
+            return Optional.ofNullable(com.aetherianartificer.pheno.need.Needs.get(entity, id)).map(NeedsImpl::view);
+        }
+
+        @Override
+        public boolean set(LivingEntity entity, ResourceLocation id, double value) {
+            return entity != null && id != null && com.aetherianartificer.pheno.need.Needs.set(entity, id, value);
+        }
+
+        @Override
+        public boolean change(LivingEntity entity, ResourceLocation id, double delta) {
+            return entity != null && id != null && com.aetherianartificer.pheno.need.Needs.change(entity, id, delta);
+        }
+
+        @Override
+        public void suppress(BiPredicate<LivingEntity, ResourceLocation> test) {
+            com.aetherianartificer.pheno.need.Needs.suppress(test);
+        }
+
+        @Override
+        public void onBandChange(BandListener listener) {
+            if (listener != null) com.aetherianartificer.pheno.need.Needs.onBandChange(listener::changed);
         }
     }
 

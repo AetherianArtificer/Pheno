@@ -14,11 +14,13 @@ import com.aetherianartificer.pheno.lang.compile.Diagnostic;
 import com.aetherianartificer.pheno.lang.compile.Severity;
 import com.aetherianartificer.pheno.lang.normalize.PhenoNormalizer;
 import com.aetherianartificer.pheno.lang.schema.SchemaGen;
+import com.aetherianartificer.pheno.need.Needs;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -26,7 +28,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -58,6 +62,9 @@ public final class PhenoCommand {
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_STATES = (c, builder) ->
             com.aetherianartificer.pheno.lang.command.QuotedSuggestions.suggest(com.aetherianartificer.pheno.state.EntityStates.definitions()
                     .keySet().stream().map(id -> "\"" + id + "\""), builder);
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_NEEDS = (c, builder) ->
+            SharedSuggestionProvider.suggestResource(Needs.definitions().keySet(), builder);
 
     private PhenoCommand() {}
 
@@ -140,6 +147,28 @@ public final class PhenoCommand {
         return stateGet(source, target, raw);
     }
 
+    private static int needs(CommandSourceStack source, Entity target) {
+        List<Needs.Reading> needs = target instanceof LivingEntity living ? Needs.of(living) : List.of();
+        if (needs.isEmpty()) {
+            source.sendFailure(Component.translatable("command.pheno.needs.none", target.getDisplayName()));
+            return 0;
+        }
+        for (Needs.Reading need : needs) {
+            source.sendSuccess(() -> Component.translatable("command.pheno.needs.value", target.getDisplayName(),
+                    need.id().toString(), String.format(Locale.ROOT, "%.1f", need.value()),
+                    String.format(Locale.ROOT, "%.0f", need.max()), need.band().isEmpty() ? "-" : need.band()), false);
+        }
+        return needs.size();
+    }
+
+    private static int needSet(CommandSourceStack source, Entity target, ResourceLocation id, double amount) {
+        if (!(target instanceof LivingEntity living) || !Needs.set(living, id, amount)) {
+            source.sendFailure(Component.translatable("command.pheno.needs.unwritable", id.toString(), target.getDisplayName()));
+            return 0;
+        }
+        return needs(source, target);
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ctx) {
         dispatcher.register(Commands.literal("pheno")
                 .requires(s -> s.hasPermission(2))
@@ -148,6 +177,14 @@ public final class PhenoCommand {
                         .then(Commands.literal("looking").then(stateTree(PhenoCommand::lookedAt)))
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .then(stateTree(c -> EntityArgument.getEntity(c, "target")))))
+                .then(Commands.literal("needs")
+                        .then(Commands.argument("target", EntityArgument.entity())
+                                .executes(c -> needs(c.getSource(), EntityArgument.getEntity(c, "target")))
+                                .then(Commands.argument("need", ResourceLocationArgument.id()).suggests(SUGGEST_NEEDS)
+                                        .then(Commands.argument("amount", DoubleArgumentType.doubleArg())
+                                                .executes(c -> needSet(c.getSource(), EntityArgument.getEntity(c, "target"),
+                                                        ResourceLocationArgument.getId(c, "need"),
+                                                        DoubleArgumentType.getDouble(c, "amount")))))))
                 .then(Commands.literal("explain")
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .executes(c -> explain(c.getSource(), EntityArgument.getEntity(c, "target")))))

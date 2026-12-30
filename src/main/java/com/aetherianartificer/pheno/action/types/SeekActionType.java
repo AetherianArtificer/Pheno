@@ -35,8 +35,9 @@ import java.util.Set;
  *   <li>{@code find}: {@code entity} (a condition tested on each creature) or {@code block} (a block condition), and
  *       {@code within}, the place to search: {@code {"radius":32}} around the seeker, {@code "of":"origin"} around who
  *       started it, {@code "focus"} the action's block, {@code "job_site"} or {@code "home"}; or a place a mod registers,
- *       such as {@code {"place":"townstead:village"}}, with {@code otherwise} to search when there is no such place. A
- *       bare {@code radius} still works. Blocks are searched within 16 of each region's middle.</li>
+ *       such as {@code {"place":"townstead:village"}}, with {@code otherwise} to search when there is no such place
+ *       or that mod is missing. A bare {@code radius} still works. Blocks are searched within 16 of each region's
+ *       middle.</li>
  *   <li>{@code limit}: how many a round visits, a number or {@code "all"}. A far target is walked to in stages.</li>
  *   <li>{@code when}: the schedule activities it may run in, by id ({@code work}, {@code idle}, {@code meet},
  *       {@code rest}, a modded one by full id), or {@code any}. A mob with no schedule is {@code idle} while it has
@@ -124,12 +125,12 @@ public final class SeekActionType implements ActionType {
         ResourceLocation placeId = json.has("place") ? ResourceLocation.tryParse(GsonHelper.getAsString(json, "place", "")) : SeekPlaces.AROUND;
         if (placeId == null) return null;
         SeekPlaces.Place place = SeekPlaces.get(placeId);
-        if (place == null) return null;
         Seeks.Within otherwise = null;
         if (json.has("otherwise") && json.get("otherwise").isJsonObject() && depth < 3) {
             otherwise = within(json.getAsJsonObject("otherwise"), depth + 1);
             if (otherwise == null) return null;
         }
+        if (place == null) return otherwise;
         return new Seeks.Within(place, json.deepCopy(), otherwise);
     }
 }

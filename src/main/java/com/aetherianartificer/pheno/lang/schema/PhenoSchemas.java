@@ -343,6 +343,13 @@ public final class PhenoSchemas {
                 .field(of("min_remaining", PhenoType.DURATION))
                 .field(of("max_remaining", PhenoType.DURATION)).build());
 
+        NodeSchemas.register(NodeSchema.of("pheno:need", NodeDomain.CONDITION)
+                .doc("The entity has a need, and its amount and band fit.")
+                .field(required("need", PhenoType.ID))
+                .field(of("min", PhenoType.FLOAT))
+                .field(of("max", PhenoType.FLOAT))
+                .field(of("band", PhenoType.STRING).asList()).build());
+
         NodeSchemas.register(NodeSchema.of("pheno:keypress", NodeDomain.ACTION)
                 .doc("Presses a key for the entity: runs its press triggers bound to key, as the "
                         + "player's own keypress does. Lets an ai trigger use a key-driven power.")

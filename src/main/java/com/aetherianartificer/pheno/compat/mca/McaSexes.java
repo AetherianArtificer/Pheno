@@ -46,8 +46,8 @@ final class McaSexes {
     /** Client-only MCAClient access, isolated so dedicated servers never load it. */
     private static final class ClientPlayerGender {
         static Gender of(Player player) {
-            var data = net.conczin.mca.MCAClient.playerData.get(player.getUUID());
-            return data == null ? null : data.getGenetics().getGender();
+            return net.conczin.mca.MCAClient.getPlayerData(player.getUUID())
+                    .map(data -> data.getGenetics().getGender()).orElse(null);
         }
     }
 }

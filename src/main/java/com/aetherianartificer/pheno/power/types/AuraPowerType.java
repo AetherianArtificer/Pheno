@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>{@code target} filters who the action runs on: {@code all} (default),
  * {@code hostile} (monsters only), or {@code non_hostile} (villagers, players,
- * animals) — a healing aura must not mend the raider it stands beside.</p>
+ * animals): a healing aura must not mend the raider it stands beside.</p>
  *
  * <p>{@code resource_cost} makes each pulse spend a resource meter (paid once per
  * pulse that reaches at least one target; a pulse the holder cannot afford is

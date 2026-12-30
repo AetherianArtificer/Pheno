@@ -20,7 +20,7 @@ import net.minecraft.world.effect.MobEffect;
 /**
  * Applies a status effect to the actor. With {@code "stack":true} a re-application while
  * the effect is already active raises the amplifier by one (capped at
- * {@code max_amplifier}) and refreshes the duration, so repeated triggers ramp — a
+ * {@code max_amplifier}) and refreshes the duration, so repeated triggers ramp: a
  * kill-chain bloodlust building Speed I, II, III.
  *
  * <p>JSON: {@code { "type":"pheno:apply_effect", "effect":"minecraft:speed",

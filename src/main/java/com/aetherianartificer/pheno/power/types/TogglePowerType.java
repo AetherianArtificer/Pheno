@@ -13,7 +13,7 @@ import net.minecraft.util.GsonHelper;
  *
  * <p>{@code ai_trigger} (default {@code never}) lets villagers manage the toggle
  * themselves: the AI holds it ON while the trigger condition is true and releases it
- * when it stops — a mender switching on when a neighbour is hurt.</p>
+ * when it stops, like a mender switching on when a neighbour is hurt.</p>
  *
  * <p>JSON: {@code { "type":"pheno:toggle", "slot":1, "ai_trigger":"when_hurt_nearby" }}</p>
  */
