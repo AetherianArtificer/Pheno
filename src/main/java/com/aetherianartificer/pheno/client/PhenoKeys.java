@@ -14,8 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** The ability wheel's key and the keys for its slots. */
 public final class PhenoKeys {
-    /** Names from before the wheel moved here, kept so that bindings players already set still work. */
-    private static final String PREFIX = "ancestral_roots.key.";
+    private static final String PREFIX = "pheno.key.";
     public static final String CATEGORY = "pheno.key.category";
 
     /** Opens the ability wheel while held. */
